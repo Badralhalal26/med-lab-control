@@ -1,0 +1,2368 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="كنترول المعامل">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0f172a">
+  <title>منظومة كنترول المعامل - كلية الطب</title>
+  <style>
+    :root {
+      --primary: #0f172a; --accent: #0284c7; --gold: #d97706;
+      --green: #16a34a; --red: #dc2626; --bg: #f1f5f9; --card: #ffffff;
+    }
+    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Arial, sans-serif; }
+    body { margin: 0; background: var(--bg); color: #1e293b; padding-bottom: 50px; font-size: 15px; }
+    header { background: linear-gradient(135deg, #0f172a, #1e3a8a); color: #fff; padding: 16px; text-align: center; box-shadow: 0 3px 10px rgba(0,0,0,0.18); }
+    header h1 { margin: 0; font-size: 1.15rem; }
+    header p { margin: 5px 0 0; font-size: 0.85rem; color: #cbd5e1; }
+    .container { max-width: 1140px; margin: 14px auto; padding: 0 10px; }
+    .card { background: var(--card); border-radius: 14px; padding: 16px; margin-bottom: 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); border: 1px solid #e2e8f0; }
+    .card h2 { margin-top: 0; font-size: 1.05rem; color: var(--primary); border-bottom: 2px solid #f1f5f9; padding-bottom: 8px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 10px; }
+    .grid-5 { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 10px; }
+    label { display: block; font-weight: bold; font-size: 0.84rem; margin-bottom: 5px; color: #334155; }
+    input, select { width: 100%; padding: 10px 12px; border: 1.5px solid #cbd5e1; border-radius: 10px; font-size: 0.94rem; background: #fff; }
+    input:focus, select:focus { outline: none; border-color: var(--accent); }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 15px; border: none; border-radius: 10px; font-weight: bold; font-size: 0.9rem; cursor: pointer; }
+    .btn-sm { padding: 6px 10px; font-size: 0.8rem; border-radius: 8px; }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-gold { background: var(--gold); color: #fff; }
+    .btn-red { background: var(--red); color: #fff; }
+    .btn-dark { background: var(--primary); color: #fff; }
+    .btn-outline { background: #f8fafc; color: #0f172a; border: 1.5px solid #cbd5e1; }
+    .btn:disabled { background: #94a3b8 !important; cursor: not-allowed; opacity: 0.7; }
+    .badge { padding: 5px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: bold; display: inline-block; }
+    .badge-draft { background: #fef3c7; color: #92400e; }
+    .badge-sub { background: #dcfce7; color: #166534; }
+    .badge-stop { background: #fee2e2; color: #991b1b; }
+
+    .nav-tabs { display: flex; flex-wrap: wrap; gap: 8px; background: #ffffff; padding: 10px; border-radius: 14px; margin-bottom: 14px; border: 1px solid #e2e8f0; }
+    .nav-tab { flex: 1 1 155px; padding: 11px 10px; border: none; border-radius: 10px; background: #f1f5f9; color: #334155; font-weight: bold; font-size: 0.88rem; cursor: pointer; text-align: center; transition: 0.15s; }
+    .nav-tab:hover { background: #e2e8f0; }
+    .nav-tab.active { background: var(--primary); color: #ffffff; box-shadow: 0 2px 6px rgba(15,23,42,0.2); }
+
+    .student-card { background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 12px; padding: 12px; margin-bottom: 10px; }
+    .student-card.absent-card { background: #fff1f2; border-color: #fecdd3; }
+    .st-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .st-title { font-weight: bold; font-size: 1rem; color: #0f172a; }
+    .st-id-badge { background: #e2e8f0; color: #334155; padding: 3px 8px; border-radius: 6px; font-size: 0.8rem; font-weight: bold; }
+    .st-actions { display: grid; grid-template-columns: 1fr 130px; gap: 10px; align-items: center; }
+    .toggle-btn { width: 100%; padding: 11px; border-radius: 10px; font-weight: bold; font-size: 0.96rem; border: none; cursor: pointer; }
+    .pres-yes { background: #16a34a; color: #ffffff; }
+    .pres-no { background: #dc2626; color: #ffffff; }
+    .part-input { width: 100%; text-align: center; font-weight: bold; font-size: 1rem; padding: 9px; }
+
+    .local-save-banner {
+      background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af;
+      border-radius: 10px; padding: 8px 12px; font-size: 0.82rem; font-weight: bold;
+      margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; margin-top: 10px; }
+    th, td { border: 1px solid #cbd5e1; padding: 7px 6px; text-align: center; }
+    th { background: #f8fafc; color: var(--primary); }
+    .stat-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px; text-align: center; }
+    .stat-num { font-size: 1.4rem; font-weight: bold; color: var(--accent); }
+    .import-box { background: #f8fafc; border: 2px dashed #94a3b8; border-radius: 10px; padding: 14px; }
+    .print-signatures {
+      margin-top: 24px; padding-top: 12px; border-top: 1px dashed #94a3b8;
+      display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; font-size: 0.86rem;
+    }
+    .hidden { display: none !important; }
+
+    #loader { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(15,23,42,0.75); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 1.05rem; font-weight: bold; z-index: 2500; }
+    .spinner { width: 40px; height: 40px; border: 4px solid #ffffff33; border-top-color: #38bdf8; border-radius: 50%; animation: spin 0.8s linear infinite; margin-bottom: 12px; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .modal-backdrop { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(15,23,42,0.65); display: flex; align-items: center; justify-content: center; z-index: 3000; padding: 14px; overflow-y: auto; }
+    .modal-card { background: #fff; border-radius: 16px; max-width: 460px; width: 100%; padding: 22px; text-align: center; box-shadow: 0 10px 25px rgba(0,0,0,0.28); }
+    .modal-card-lg { max-width: 560px; text-align: right; }
+    .modal-icon { font-size: 2.3rem; margin-bottom: 8px; }
+    .modal-title { font-size: 1.15rem; font-weight: bold; color: var(--primary); margin-bottom: 8px; }
+    .modal-msg { font-size: 0.94rem; color: #475569; margin-bottom: 18px; line-height: 1.5; }
+    .modal-actions { display: flex; gap: 10px; justify-content: center; }
+
+    .paper-sheet-page {
+      background: #fff; border: 1.5px solid #0f172a; border-radius: 10px; padding: 14px; margin-bottom: 18px;
+    }
+    .paper-meta-table { width: 100%; border-collapse: collapse; margin-bottom: 10px; font-size: 0.88rem; }
+    .paper-meta-table th { background: #e2e8f0; color: #0f172a; font-weight: bold; width: 14%; }
+    .paper-meta-table td { background: #fff; font-weight: bold; color: #0f172a; }
+    .paper-roster-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+    .paper-roster-table th { background: #0f172a; color: #fff; padding: 6px 4px; }
+    .paper-roster-table td { padding: 5px 4px; border: 1px solid #475569; height: 24px; }
+    .paper-roster-table td.st-name-col { text-align: right; padding-right: 8px; white-space: nowrap; }
+
+    @media print {
+      header, .no-print, .nav-tabs { display: none !important; }
+      .card { box-shadow: none; border: 0; padding: 0; margin: 0; }
+      body { background: #fff; padding: 0; }
+      .paper-sheet-page { border: 0; padding: 0; margin: 0; page-break-after: always; }
+      .paper-sheet-page:last-child { page-break-after: auto; }
+      .paper-roster-table th { background: #e2e8f0 !important; color: #000 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+
+    .control-sidebar { position:fixed; inset:0 0 0 auto; width:240px; z-index:1100; display:flex; flex-direction:column; padding:22px 14px; background:#0f172a; color:#fff; box-shadow:-8px 0 30px #0f172a22; }
+    .sidebar-title { font-size:1.1rem; margin:0 0 12px; }
+    .control-sidebar .nav-tabs { flex:1; display:flex; flex-direction:column; flex-wrap:nowrap; background:transparent; border:0; padding:18px 0; margin:0; }
+    .control-sidebar .nav-tab { flex:0 0 auto; text-align:right; background:transparent; color:#cbd5e1; padding:13px; }
+    .control-sidebar .nav-tab:hover, .control-sidebar .nav-tab.active { background:#2563eb; color:#fff; }
+    .control-sidebar .badge { white-space:normal; }
+    body.control-active .container { margin-right:240px; max-width:none; padding:0 24px; }
+    body.control-active > header { margin-right:240px; }
+    .drawer-toggle { display:none; }
+    .drawer-backdrop { position:fixed; inset:0; background:#02061799; z-index:1090; }
+    .theme-toggle { position:absolute; left:16px; top:14px; }
+    .card, .btn, input, select { transition:background-color .2s, color .2s, border-color .2s, box-shadow .2s; }
+    .card { box-shadow:0 8px 24px #0f172a0d; }
+    .progress-track { height:10px; background:#dbeafe; border-radius:999px; overflow:hidden; margin-top:10px; }
+    .progress-fill { height:100%; width:0; background:#16a34a; border-radius:inherit; transition:width .3s ease; }
+    body.dark { --bg:#0b1220; --card:#1e293b; --primary:#e2e8f0; color:#e2e8f0; }
+    body.dark .card, body.dark .student-card, body.dark .stat-box, body.dark .import-box, body.dark .modal-card { background:#1e293b !important; border-color:#475569 !important; color:#e2e8f0; }
+    body.dark label, body.dark .st-title, body.dark .modal-msg { color:#cbd5e1; }
+    body.dark input, body.dark select, body.dark textarea, body.dark th, body.dark td { background:#0f172a; color:#e2e8f0; border-color:#475569; }
+    body.dark .btn-dark, body.dark .btn-outline { background:#334155; color:#fff; }
+    @media (max-width:899px) {
+      body.control-active .container, body.control-active > header { margin-right:0; }
+      body.control-active .container { padding:0 10px; }
+      .control-sidebar { transform:translateX(105%); transition:transform .22s ease; }
+      .control-sidebar.open { transform:translateX(0); }
+      body.control-active .drawer-toggle { display:inline-flex; position:absolute; right:12px; top:12px; }
+      header { padding-left:65px; padding-right:65px; }
+    }
+    @media print {
+      @page { size:A4; margin:10mm; }
+      .control-sidebar, .drawer-backdrop, .theme-toggle, .drawer-toggle { display:none !important; }
+      body.control-active .container, body.control-active > header { margin:0; padding:0; }
+      body.dark { color:#000; background:#fff; }
+      body.dark .card { background:#fff !important; color:#000; }
+      body.dark th, body.dark td { background:#fff; color:#000; border-color:#475569; }
+      #reportTable { font-size:9pt; }
+      #reportTable thead { display:table-header-group; }
+      #reportTable tr { break-inside:avoid; }
+    }
+
+    .notice-page { display:grid; grid-template-columns:1fr 1fr; grid-template-rows:1fr 1fr; width:190mm; min-height:277mm; background:#fff; color:#000; margin:12px auto; }
+    .notice-card { border:1px dashed #475569; padding:8mm; display:flex; flex-direction:column; justify-content:space-between; break-inside:avoid; page-break-inside:avoid; overflow-wrap:anywhere; color:#000; background:#fff; }
+    .notice-card h3 { text-align:center; font-size:15pt; margin:4mm 0; }
+    .notice-card p { margin:3mm 0; font-size:11pt; }
+    .notice-heading { text-align:center; font-weight:bold; font-size:10pt; }
+    .notice-signatures { display:flex; justify-content:space-between; gap:5mm; font-size:10pt; }
+    @media screen { #noticesPrintContent { overflow-x:auto; } .notice-page { box-shadow:0 3px 15px #0002; } }
+    @media print {
+      .notice-page { width:190mm; height:277mm; min-height:0; margin:0; break-after:page; page-break-after:always; }
+      .notice-page:last-child { break-after:auto; page-break-after:auto; }
+      .notice-card { min-width:0; min-height:0; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="loader" class="hidden">
+  <div class="spinner"></div>
+  <div>جاري الاتصال بالسحابة ومعالجة البيانات...</div>
+</div>
+
+<!-- نافذة التنبيهات والتأكيد -->
+<div id="customModal" class="modal-backdrop hidden">
+  <div class="modal-card">
+    <div id="modalIcon" class="modal-icon">✅</div>
+    <div id="modalTitle" class="modal-title">تنبيه النظام</div>
+    <div id="modalMsg" class="modal-msg"></div>
+    <div class="modal-actions">
+      <button type="button" id="modalBtnConfirm" class="btn btn-primary" style="min-width:110px;">موافق</button>
+      <button type="button" id="modalBtnCancel" class="btn btn-dark hidden" style="min-width:100px;">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<!-- نافذة إضافة وتعديل تكليف معيد -->
+<div id="demoFormModal" class="modal-backdrop hidden">
+  <div class="modal-card modal-card-lg">
+    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #f1f5f9; padding-bottom:10px; margin-bottom:14px;">
+      <h3 id="demoModalTitle" style="margin:0; color:var(--primary);">➕ إضافة تكليف معيد جديد</h3>
+      <button type="button" class="btn btn-outline btn-sm" onclick="closeDemoModal()">✖ إغلاق</button>
+    </div>
+    <input type="hidden" id="editDemoId" value="">
+    <div class="grid-2">
+      <div><label>اسم المعيد/ة:</label><input type="text" id="newDemoName" placeholder="مثال: د. أحمد..."></div>
+      <div><label>المقرر المكلف به:</label><select id="newDemoCourse"></select></div>
+      <div>
+        <label>نوع المجموعة:</label>
+        <select id="newDemoGender">
+          <option value="طالبات">طالبات</option>
+          <option value="طلاب">طلاب</option>
+          <option value="الكل">طلاب وطالبات (الكل)</option>
+        </select>
+      </div>
+      <div><label>أرقام المجموعات (مفصولة بفاصلة):</label><input type="text" id="newDemoGroups" value="1,2,3,4,5,6,7,8"></div>
+      <div><label>رقم الواتساب (اختياري للإرسال):</label><input type="text" id="newDemoPhone" placeholder="96777..."></div>
+      <div><label>الرمز السري (اتركه فارغاً للتوليد التلقائي):</label><input type="text" id="newDemoPin" placeholder="6 أرقام تلقائياً"></div>
+    </div>
+    <div style="display:flex; gap:10px; margin-top:18px;">
+      <button type="button" class="btn btn-green" style="flex:1;" onclick="saveDemonstrator()">💾 حفظ التكليف</button>
+      <button type="button" class="btn btn-dark" onclick="closeDemoModal()">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<header>
+  <button type="button" class="btn btn-outline drawer-toggle no-print" onclick="setDrawer(true)" aria-label="فتح القائمة" aria-controls="controlSidebar" aria-expanded="false">☰</button>
+  <button type="button" id="themeToggle" class="btn btn-outline btn-sm theme-toggle no-print" onclick="toggleTheme()" aria-label="تبديل الوضع الليلي">🌙</button>
+  <h1 id="hdrTitle">كلية الطب والعلوم الصحية - منظومة كنترول المعامل</h1>
+  <p id="hdrSub">نظام التحضير السحابي وإدارة درجات العملي والإنذارات</p>
+</header>
+
+<div class="container">
+
+  <!-- ==================== شاشة تسجيل الدخول ==================== -->
+  <div id="loginView" class="card" style="max-width:420px; margin:30px auto;">
+    <h2>🔐 تسجيل الدخول إلى المنظومة</h2>
+    <p style="font-size:0.88rem; color:#475569; line-height:1.5;">أدخل الرمز السري (PIN) الخاص بك للدخول إلى بوابة المعيدين أو لوحة تحكم الكنترول:</p>
+    <div style="margin-bottom:16px;">
+      <label>الرمز السري (PIN):</label>
+      <div style="display:flex; gap:8px;">
+      <input type="password" id="pinInput" inputmode="numeric" placeholder="أدخل الرمز السري هنا..." style="text-align:center; font-size:1.2rem; letter-spacing:4px;" onkeydown="if(event.key==='Enter') doLogin()">
+      <button type="button" class="btn btn-outline" onclick="togglePinVisibility(this)" aria-label="إظهار كلمة المرور" aria-pressed="false">👁️</button></div>
+    </div>
+    <button type="button" id="loginBtn" class="btn btn-primary" style="width:100%; padding:13px;" onclick="doLogin()">دخول النظام ⬅️</button>
+    <div id="loginStatusMsg" style="margin-top:10px; font-size:0.85rem; text-align:center; font-weight:bold; color:#dc2626;"></div>
+  </div>
+
+  <!-- ==================== بوابة المعيد ==================== -->
+  <div id="demoView" class="hidden">
+    <div class="card no-print">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <div>
+          <strong id="demoWelcome" style="font-size:1.05rem; color:var(--primary);"></strong><br>
+          <span id="demoMeta" style="font-size:0.85rem; color:#475569;"></span>
+        </div>
+        <button type="button" class="btn btn-dark btn-sm" onclick="logout()">خروج</button>
+      </div>
+      <hr style="border:0; border-top:1px solid #e2e8f0; margin:12px 0;">
+      <div class="grid-4">
+        <div><label>المستوى الدراسي:</label><select id="selDemoLevel" onchange="loadSession()"></select></div>
+        <div><label>نوع المجموعة:</label><select id="selGender" onchange="loadSession()"></select></div>
+        <div><label>رقم المجموعة:</label><select id="selGroup" onchange="loadSession()"></select></div>
+        <div><label>رقم المعمل:</label><select id="selLab" onchange="loadSession()"></select></div>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
+        <button type="button" class="btn btn-outline btn-sm" onclick="printDemoPaperSheet(false, false)">🖨️ طباعة كشف ورقي فارغ لهذه المجموعة (A4)</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="printDemoPaperSheet(false, true)">📋 طباعة كشف هذه المجموعة بالحضور المرصود</button>
+        <button type="button" class="btn btn-primary btn-sm" onclick="printDemoPaperSheet(true, false)">📚 طباعة كشوفات جميع مجموعاتي المكلف بها</button>
+      </div>
+    </div>
+
+    <div id="sessionBanner" class="card hidden no-print">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <div>
+          <span>حالة المعمل: </span><span id="lblSessionStatus" class="badge"></span>
+          <div id="lblCountdown" style="font-size:0.82rem; color:#92400e; margin-top:5px;"></div>
+        </div>
+        <div><span id="lblLabProgress" class="badge badge-sub"></span></div>
+      </div>
+    </div>
+
+    <div id="studentsCard" class="card hidden no-print">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
+        <h2 style="margin:0; border:0;">📋 طلاب المجموعة (<span id="stCount">0</span>)</h2>
+        <span style="font-size:0.85rem; font-weight:bold; color:var(--accent);">درجة المشاركة من (<span id="courseMaxLbl">10</span>)</span>
+      </div>
+
+      <div id="localSaveNotice" class="local-save-banner hidden">
+        <span>💾 تم حفظ تعديلاتك تلقائياً في ذاكرة الجهاز (تُرفع للسحابة عند الضغط على «حفظ كمسودة»).</span>
+        <button type="button" class="btn btn-outline btn-sm" onclick="clearLocalDraftBackup(); loadSession();">تجاهل النسخة المحلية</button>
+      </div>
+
+      <div class="grid-3" style="background:#f8fafc; padding:10px; border-radius:10px; margin-bottom:12px; align-items:center;">
+        <div>
+          <input type="text" id="demoSearchInput" placeholder="🔍 ابحث باسم الطالب أو رقمه..." oninput="filterDemoStudents()">
+        </div>
+        <div>
+          <button type="button" id="btnMarkAllPres" class="btn btn-green btn-sm" style="width:100%; padding:10px;" onclick="markAllPresent()">☑ تعيين الكل حاضر</button>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <input type="number" id="bulkPartVal" placeholder="درجة للكل" style="width:110px;">
+          <button type="button" class="btn btn-outline btn-sm" style="flex:1;" onclick="applyBulkPartScore()">✍️ تعبئة المشاركة</button>
+        </div>
+      </div>
+
+      <div id="studentsList"></div>
+
+      <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:10px; margin-top:18px;">
+        <button type="button" id="btnDraft" class="btn btn-gold" onclick="handleSaveDraft()">💾 حفظ التحضير والمشاركة كـ (مسودة)</button>
+        <button type="button" id="btnSendAtt" class="btn btn-green" onclick="handleSubmitAtt()">📤 إرسال التحضير نهائياً للكنترول</button>
+        <button type="button" id="btnSendPart" class="btn btn-primary" onclick="handleSubmitPart()">🏆 إرسال المشاركة النهائية (بعد آخر معمل)</button>
+      </div>
+    </div>
+
+    <!-- معاينة طباعة الكشف الورقي للمعيد (نموذج التيمب A4) -->
+    <div id="demoPrintCard" class="card hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;" class="no-print">
+        <h2 style="margin:0; border:0;">🖨️ معاينة كشف التحضير الورقي (A4)</h2>
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="btn btn-primary btn-sm" onclick="window.print()">🖨️ طباعة الآن / حفظ PDF</button>
+          <button type="button" class="btn btn-dark btn-sm" onclick="document.getElementById('demoPrintCard').classList.add('hidden')">✖ إغلاق المعاينة</button>
+        </div>
+      </div>
+      <div id="demoPrintContent"></div>
+    </div>
+  </div>
+
+  <!-- ==================== بوابة الكنترول المركزية (6 تبويبات منظمة) ==================== -->
+  <div id="controlView" class="hidden">
+
+    <div id="drawerBackdrop" class="drawer-backdrop hidden no-print" onclick="setDrawer(false)"></div>
+    <aside id="controlSidebar" class="control-sidebar no-print" aria-label="قائمة الكنترول">
+      <h2 class="sidebar-title">🏛️ منظومة كنترول المعامل</h2>
+      <span id="roleBadge" class="badge badge-sub"></span>
+    <div class="nav-tabs no-print">
+      <button type="button" id="tabBtn_DASH" class="nav-tab active" onclick="switchControlTab('DASH')">📊 1. المتابعة والإنجاز</button>
+      <button type="button" id="tabBtn_QUERY" class="nav-tab" onclick="switchControlTab('QUERY')">🔍 2. الاستعلام الفردي</button>
+      <button type="button" id="tabBtn_REPORTS" class="nav-tab" onclick="switchControlTab('REPORTS')">🖨️ 3. إخراج التقارير</button>
+      <button type="button" id="tabBtn_DEMOS" class="nav-tab" onclick="switchControlTab('DEMOS')">👨‍⚕️ 4. المعيدون والتكليفات</button>
+      <button type="button" id="tabBtn_OSPE" class="nav-tab edit-only" onclick="switchControlTab('OSPE')">🧪 5. رصد OSPE</button>
+      <button type="button" id="tabBtn_SETTINGS" class="nav-tab edit-only" onclick="switchControlTab('SETTINGS')">⚙️ 6. الإعدادات والأمان</button>
+    </div>
+      <button type="button" class="btn btn-red" onclick="logout()">تسجيل خروج</button>
+    </aside>
+
+    <!-- ==================== 1. تبويب المتابعة والإنجاز ==================== -->
+    <div id="tabPane_DASH" class="ctrl-pane no-print">
+      <div class="card">
+        <h2>📈 ملخص إحصائيات الطلاب ونسبة الإنجاز الكلية للبلوك</h2>
+        <div class="grid-5">
+          <div class="stat-box" style="background:#f0fdf4; border-color:#bbf7d0;">
+            <div class="stat-num" style="color:#16a34a;" id="stCompletionPct">0%</div>
+            <div id="blockProgress" class="progress-track" role="progressbar" aria-label="إنجاز البلوك" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="blockProgressFill" class="progress-fill"></div></div>
+            <div>نسبة إنجاز رصد البلوك</div>
+          </div>
+          <div class="stat-box"><div class="stat-num" id="stTotal">0</div><div>إجمالي الطلاب</div></div>
+          <div class="stat-box"><div class="stat-num" style="color:#d97706;" id="stW1">0</div><div>إنذار أول (<span id="lblW1Pct">10</span>%)</div></div>
+          <div class="stat-box"><div class="stat-num" style="color:#ea580c;" id="stW2">0</div><div>إنذار ثاني (<span id="lblW2Pct">15</span>%)</div></div>
+          <div class="stat-box"><div class="stat-num" style="color:#dc2626;" id="stBarred">0</div><div>إنذار نهائي / محروم</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <h2 style="margin:0; border:0;">⏱️ متابعة المعيدين وتذكير المتأخرين عبر واتساب</h2>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <select id="filterTrackCourse" onchange="renderTrackingTable()" style="width:160px; padding:6px;">
+              <option value="ALL">كل المقررات</option>
+            </select>
+            <select id="filterTrackStatus" onchange="renderTrackingTable()" style="width:190px; padding:6px;">
+              <option value="ALL">جميع المجموعات</option>
+              <option value="INCOMPLETE">غير مكتملة الرصد ⚠️</option>
+              <option value="NO_PART">لم ترصد المشاركة ❌</option>
+            </select>
+            <button type="button" class="btn btn-primary btn-sm" onclick="reloadTracking()">🔄 تحديث</button>
+          </div>
+        </div>
+        <div style="overflow-x:auto; max-height:380px; overflow-y:auto; margin-top:8px;">
+          <table>
+            <thead>
+              <tr>
+                <th>اسم المعيد</th>
+                <th>المقرر</th>
+                <th>المجموعة</th>
+                <th>المعامل المرسلة</th>
+                <th>مسودات معلقة</th>
+                <th>معامل لم تُحضر</th>
+                <th>درجة المشاركة</th>
+                <th>تذكير</th>
+              </tr>
+            </thead>
+            <tbody id="trackingBody"></tbody>
+          </table>
+        </div>
+
+        <div class="edit-only" style="margin-top:14px; background:#fffbeb; border:1.5px solid #fcd34d; border-radius:10px; padding:12px;">
+          <strong style="color:#92400e; display:block; margin-bottom:8px;">🔓 إعادة فتح معمل معتمد أو درجات مشاركة للمعيد (لتعديل خطأ بعد الإرسال):</strong>
+          <div class="grid-4" style="align-items:flex-end;">
+            <div><label>المقرر:</label><select id="reopenCourse"></select></div>
+            <div><label>المستوى الدراسي:</label><select id="reopenLevel"><option value="">تحديد تلقائي عند وجود مستوى واحد</option></select></div>
+            <div>
+              <label>النوع والمجموعة:</label>
+              <div style="display:flex; gap:6px;">
+                <select id="reopenGender"><option value="طالبات">طالبات</option><option value="طلاب">طلاب</option></select>
+                <select id="reopenGroup">
+                  <option value="1">م 1</option><option value="2">م 2</option><option value="3">م 3</option><option value="4">م 4</option>
+                  <option value="5">م 5</option><option value="6">م 6</option><option value="7">م 7</option><option value="8">م 8</option><option value="9">م 9</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label>رقم المعمل:</label>
+              <select id="reopenLabNo">
+                <option value="1">المعمل 1</option><option value="2">المعمل 2</option><option value="3">المعمل 3</option><option value="4">المعمل 4</option>
+                <option value="5">المعمل 5</option><option value="6">المعمل 6</option><option value="7">المعمل 7</option><option value="8">المعمل 8</option>
+              </select>
+            </div>
+            <div style="display:flex; gap:6px;">
+              <button type="button" class="btn btn-gold btn-sm" style="flex:1; padding:10px;" onclick="handleReopenLab()">🔓 فتح المعمل</button>
+              <button type="button" class="btn btn-red btn-sm" style="flex:1; padding:10px;" onclick="handleReopenPart()">🔓 فتح المشاركة</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 2. تبويب الاستعلام الفردي السريع ==================== -->
+    <div id="tabPane_QUERY" class="ctrl-pane hidden no-print">
+      <div class="card">
+        <h2>🔍 الاستعلام الفردي السريع عن طالب (الحضور والغياب + قبول الأعذار + إشعار واتساب وطباعة)</h2>
+        <p style="font-size:0.85rem; color:#475569; margin-top:0;">ابحث بالرقم الأكاديمي الكامل، أو آخر 3 أرقام منه، أو بجزء من اسم الطالب لعرض ملفه التفصيلي فوراً:</p>
+        <div class="grid-3" style="align-items:flex-end; background:#f8fafc; padding:12px; border-radius:10px;">
+          <div>
+            <label>الرقم الأكاديمي أو اسم الطالب:</label>
+            <input type="text" id="ctrlStudentQuery" placeholder="مثال: 001 أو 260610001 أو اسم الطالب..." onkeydown="if(event.key==='Enter') searchStudentInControl()">
+          </div>
+          <div>
+            <label>رقم واتساب الطالب (لإرسال الإشعار):</label>
+            <input type="text" id="ctrlStudentPhone" placeholder="مثال: 770000000">
+          </div>
+          <div>
+            <button type="button" class="btn btn-primary" style="width:100%; padding:11px;" onclick="searchStudentInControl()">🔍 بحث وعرض ملف الطالب</button>
+          </div>
+        </div>
+
+        <div id="ctrlStudentResult" class="hidden" style="margin-top:16px; background:#ffffff; border:2px solid #cbd5e1; border-radius:12px; padding:16px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <div>
+              <div id="csName" style="font-size:1.15rem; font-weight:bold; color:var(--primary);"></div>
+              <div id="csMeta" style="font-size:0.86rem; color:#475569; margin-top:4px;"></div>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-green btn-sm" onclick="sendStudentReportWhatsApp()">📲 إرسال الإشعار لواتساب الطالب</button>
+              <button type="button" class="btn btn-primary btn-sm" onclick="printSingleStudentReport()">🖨️ طباعة إشعار رسمي للطالب</button>
+            </div>
+          </div>
+          <hr style="border:0; border-top:1px solid #e2e8f0; margin:12px 0;">
+          <div class="grid-5">
+            <div class="stat-box"><div class="stat-num" id="csAtt" style="font-size:1.15rem;">0</div><div>المعامل الحاضرة</div></div>
+            <div class="stat-box"><div class="stat-num" id="csAbs" style="font-size:1.15rem; color:#dc2626;">0</div><div>المعامل الغائبة</div></div>
+            <div class="stat-box"><div class="stat-num" id="csPct" style="font-size:1.15rem;">0%</div><div>نسبة الغياب</div></div>
+            <div class="stat-box"><div class="stat-num" id="csOspe" style="font-size:1.15rem; color:#0284c7;">-</div><div>درجة OSPE</div></div>
+            <div class="stat-box"><div id="csWarn" style="font-weight:bold; margin-top:6px;"></div><div>حالة الإنذار</div></div>
+          </div>
+          <div style="margin-top:12px; font-size:0.9rem; background:#f0fdf4; padding:10px; border-radius:8px; border:1px solid #bbf7d0;">
+            <strong>✅ المعامل التي حضرها:</strong> <span id="csAttList" style="color:#15803d;"></span>
+          </div>
+          <div style="margin-top:10px; font-size:0.9rem; background:#fff1f2; padding:10px; border-radius:8px; border:1px solid #fecdd3;">
+            <strong>❌ المعامل التي غاب فيها (اضغط على المعمل لتحويله إلى حاضر بعذر طبي):</strong>
+            <div id="csAbsButtons" style="display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;"></div>
+          </div>
+          <div style="margin-top:10px; font-size:0.9rem; background:#f8fafc; padding:10px; border-radius:8px; border:1px solid #e2e8f0;">
+            <strong>✍️ درجات المشاركة المرصودة:</strong> <span id="csPartList" style="color:#0f172a;"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 3. تبويب إخراج التقارير والكشوفات الرسمية ==================== -->
+    <div id="tabPane_REPORTS" class="ctrl-pane hidden no-print">
+      <div class="card">
+        <h2>🖨️ مركز إخراج التقارير والكشوفات الرسمية (PDF / Excel)</h2>
+        <p style="font-size:0.86rem; color:#475569; margin-top:0;">حدد نوع الكشف ونطاق الطلاب والمجموعة والمقرر لإخراجه فوراً بصيغة طباعة رسمية موقعة أو ملف Excel:</p>
+
+        <div style="margin:12px 0; max-width:360px;"><label for="repLevel">المستوى الدراسي للفحص والكشف المختصر:</label><select id="repLevel" onchange="document.getElementById('preflightResult').classList.add('hidden')"><option value="ALL">جميع المستويات</option></select></div>
+        <button type="button" class="btn btn-outline" onclick="runPreflightAudit()">🔍 فحص سلامة البيانات قبل الاعتماد</button>
+        <div id="preflightResult" class="card hidden" style="margin-top:12px;"><h3 id="preflightStatus"></h3><div id="preflightSummary"></div><div style="overflow-x:auto;"><table><thead><tr><th>المستوى</th><th>النوع</th><th>المجموعة</th><th>التصنيف</th><th>الرقم الأكاديمي</th><th>الطالب</th><th>الملاحظة</th></tr></thead><tbody id="preflightRows"></tbody></table></div></div>
+        <div class="grid-4" style="background:#f8fafc; padding:14px; border-radius:12px; border:1px solid #e2e8f0;">
+          <div>
+            <label>1. نوع الكشف المطلوب:</label>
+            <select id="repType">
+              <option value="FINAL_APPROVAL">📑 كشف الكنترول المختصر (للاعتماد النهائي)</option>
+              <option value="ATTENDANCE_MATRIX">📋 كشف الحضور التفصيلي بالمعامل (✓/✗)</option>
+              <option value="PARTICIPATION_REPORT">🏆 كشف درجات المشاركة للمقررات</option>
+              <option value="MASTER_40">📊 الكشف النهائي الشامل (40 درجة)</option>
+              <option value="WARNINGS_ONLY">⚠️ كشف المنذرين والمحرومين فقط</option>
+            </select>
+          </div>
+          <div>
+            <label>2. نطاق الطلاب / الطالبات:</label>
+            <select id="repGender">
+              <option value="ALL">الجميع (طلاب وطالبات)</option>
+              <option value="طالبات">طالبات فقط</option>
+              <option value="طلاب">طلاب فقط</option>
+            </select>
+          </div>
+          <div>
+            <label>3. تحديد المجموعة:</label>
+            <select id="repGroup">
+              <option value="ALL">كل المجموعات (1 إلى 9)</option>
+              <option value="1">المجموعة 1</option><option value="2">المجموعة 2</option>
+              <option value="3">المجموعة 3</option><option value="4">المجموعة 4</option>
+              <option value="5">المجموعة 5</option><option value="6">المجموعة 6</option>
+              <option value="7">المجموعة 7</option><option value="8">المجموعة 8</option><option value="9">المجموعة 9</option>
+            </select>
+          </div>
+          <div>
+            <label>4. تحديد المقرر (لتفصيل المعامل):</label>
+            <select id="repCourse">
+              <option value="ALL">جميع مقررات البلوك</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap:12px; margin-top:14px;">
+          <button type="button" class="btn btn-primary" style="padding:13px;" onclick="runCustomReport('VIEW')">👁️ عرض الكشف الرسمي للطباعة (PDF)</button>
+          <button type="button" class="btn btn-green" style="padding:13px;" onclick="runCustomReport('CSV')">📥 تصدير الكشف المحدد إلى ملف (Excel)</button>
+        </div>
+
+        <hr style="border:0; border-top:1px solid #e2e8f0; margin:16px 0;">
+        <div style="font-size:0.85rem; font-weight:bold; color:#334155; margin-bottom:8px;">⚡ اختصارات إخراج سريعة بنقرة واحدة:</div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-outline btn-sm" onclick="quickReport('WARNINGS_ONLY', 'VIEW')">⚠️ طباعة كشف المنذرين والمحرومين للدفعة</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="quickReport('MASTER_40', 'CSV')">📊 تصدير الكشف النهائي الشامل (Excel)</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="quickReport('ATTENDANCE_MATRIX', 'VIEW')">📋 عرض مصفوفة الحضور الكاملة</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>🖨️ طباعة إشعارات الإنذار الجماعية</h2>
+        <div class="grid-3">
+          <div><label for="noticeLevel">المستوى</label><select id="noticeLevel"><option value="ALL">جميع المستويات</option></select></div>
+          <div><label for="noticeGender">النوع</label><select id="noticeGender"><option value="ALL">الكل</option><option value="طلاب">طلاب</option><option value="طالبات">طالبات</option></select></div>
+          <div><label for="noticeType">نوع الإشعار</label><select id="noticeType"><option value="ALL">الكل</option><option value="W1">إنذار أول</option><option value="W2">إنذار ثاني</option><option value="W3">إنذار نهائي</option><option value="BARRED">حرمان</option></select></div>
+        </div>
+        <button type="button" class="btn btn-primary" style="margin-top:12px;" onclick="previewWarningNotices()">🖨️ معاينة وطباعة الإشعارات</button>
+      </div>
+
+      <!-- بطاقة طباعة الكشوفات الورقية للمعيدين (نموذج التيمب المدمج) -->
+      <div class="card">
+        <h2>📄 طباعة كشوفات التحضير الورقية للمعيدين (نموذج التيمب الرسمي A4)</h2>
+        <p style="font-size:0.85rem; color:#475569; margin-top:0;">اختر القسم (المقرر) ليظهر لك المعيدون التابعون له تلقائياً، ثم حدد المستوى الدراسي والنوع والمجموعة لطباعة الكشف الورقي الجاهز للمعمل:</p>
+
+        <div class="grid-5" style="background:#f8fafc; padding:14px; border-radius:12px; border:1px solid #e2e8f0;">
+          <div>
+            <label>1. القسم / المقرر:</label>
+            <select id="paperCourse" onchange="onPaperCourseChange()"></select>
+          </div>
+          <div>
+            <label>2. اسم المعيد:</label>
+            <select id="paperDemo" onchange="onPaperDemoChange()"></select>
+          </div>
+          <div>
+            <label>3. المستوى الدراسي:</label>
+            <select id="paperLevel"></select>
+          </div>
+          <div>
+            <label>4. نوع الطلاب:</label>
+            <select id="paperGender">
+              <option value="طالبات">طالبات</option>
+              <option value="طلاب">طلاب</option>
+            </select>
+          </div>
+          <div>
+            <label>5. المجموعة:</label>
+            <select id="paperGroup">
+              <option value="ALL_ASSIGNED">📚 كل مجموعات المعيد المختار</option>
+              <option value="1">المجموعة 1</option><option value="2">المجموعة 2</option>
+              <option value="3">المجموعة 3</option><option value="4">المجموعة 4</option>
+              <option value="5">المجموعة 5</option><option value="6">المجموعة 6</option>
+              <option value="7">المجموعة 7</option><option value="8">المجموعة 8</option>
+              <option value="9">المجموعة 9</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap:10px; margin-top:14px;">
+          <button type="button" class="btn btn-dark" style="padding:12px;" onclick="printControlPaperSheet(false)">🖨️ طباعة كشف ورقي فارغ للتحضير (نموذج التيمب)</button>
+          <button type="button" class="btn btn-primary" style="padding:12px;" onclick="printControlPaperSheet(true)">📋 طباعة الكشف الورقي معبأً بالحضور المرصود</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 4. تبويب المعيدين والتكليفات ==================== -->
+    <div id="tabPane_DEMOS" class="ctrl-pane hidden no-print">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+          <h2 style="margin:0; border:0;">👩‍⚕️👨‍⚕️ سجل المعيدين وتكليفات المجموعات وكلمات السر</h2>
+          <div class="edit-only" style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-green" onclick="openAddDemoModal()">➕ إضافة / تكليف معيد جديد (نافذة)</button>
+            <button type="button" class="btn btn-outline" onclick="downloadExcelTemplate('DEMOS')">📥 تحميل قالب Excel للمعيدين</button>
+          </div>
+        </div>
+
+        <div style="overflow-x:auto; margin-top:12px;">
+          <table>
+            <thead>
+              <tr>
+                <th>اسم المعيد</th>
+                <th>المقرر</th>
+                <th>النوع</th>
+                <th>المجموعات</th>
+                <th>الرمز السري (PIN)</th>
+                <th>الحالة</th>
+                <th>الإجراءات (تعديل / إيقاف / إرسال واتساب)</th>
+              </tr>
+            </thead>
+            <tbody id="demosBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 5. تبويب رصد امتحان OSPE ==================== -->
+    <div id="tabPane_OSPE" class="ctrl-pane hidden no-print">
+      <div class="card">
+        <h2>🧪 رصد درجات امتحان الأوسبي العملي النهائي (OSPE)</h2>
+        <div class="grid-4" style="background:#f8fafc; padding:12px; border-radius:10px; margin-bottom:12px;">
+          <div>
+            <label>نوع المجموعة:</label>
+            <select id="ospeGender" onchange="loadOspeStudents()">
+              <option value="طالبات">طالبات</option>
+              <option value="طلاب">طلاب</option>
+            </select>
+          </div>
+          <div>
+            <label>رقم المجموعة:</label>
+            <select id="ospeGroup" onchange="loadOspeStudents()">
+              <option value="1">المجموعة 1</option><option value="2">المجموعة 2</option>
+              <option value="3">المجموعة 3</option><option value="4">المجموعة 4</option>
+              <option value="5">المجموعة 5</option><option value="6">المجموعة 6</option>
+              <option value="7">المجموعة 7</option><option value="8">المجموعة 8</option><option value="9">المجموعة 9</option>
+            </select>
+          </div>
+          <div style="display:flex; align-items:flex-end;">
+            <button type="button" class="btn btn-primary" style="width:100%;" onclick="loadOspeStudents()">📋 عرض كشف المجموعة</button>
+          </div>
+          <div style="display:flex; align-items:flex-end;">
+            <button type="button" id="btnSaveOspe" class="btn btn-green hidden" style="width:100%;" onclick="saveOspeScores()">💾 حفظ درجات OSPE</button>
+          </div>
+        </div>
+        <div id="ospeContainer" class="hidden" style="max-height:420px; overflow-y:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>م</th>
+                <th>الرقم الأكاديمي</th>
+                <th>اسم الطالب</th>
+                <th>OSPE 1</th>
+                <th>OSPE 2</th>
+                <th>مجموع OSPE (من <span id="ospeMaxHdr">20</span>)</th>
+              </tr>
+            </thead>
+            <tbody id="ospeBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 6. تبويب الإعدادات ونسب الإنذارات والاستيراد والأمان ==================== -->
+    <div id="tabPane_SETTINGS" class="ctrl-pane hidden no-print">
+      <div class="card">
+        <h2>⚙️ إعدادات البلوك والتحكم اليدوي في نسب الإنذارات ودرجات المقررات</h2>
+        <div class="grid-4" style="margin-bottom:12px;">
+          <div><label>المستوى الدراسي:</label><input type="text" id="cfgLevel"></div>
+          <div><label>اسم البلوك:</label><input type="text" id="cfgBlock"></div>
+          <div><label>درجة الحضور الكلية:</label><input type="number" id="cfgAttMax"></div>
+          <div><label>درجة امتحان OSPE الكلية:</label><input type="number" id="cfgOspeMax" value="20"></div>
+        </div>
+
+        <div style="background:#fffbeb; border:1.5px solid #fde68a; border-radius:10px; padding:12px; margin-bottom:14px;">
+          <strong style="color:#92400e; display:block; margin-bottom:8px;">⚠️ تحديد نسب الغياب للإنذارات والحرمان يدوياً (بالنسبة المئوية % من إجمالي معامل البلوك):</strong>
+          <div class="grid-4">
+            <div><label>نسبة الإنذار الأول (%):</label><input type="number" step="0.5" id="cfgWarn1" value="10"></div>
+            <div><label>نسبة الإنذار الثاني (%):</label><input type="number" step="0.5" id="cfgWarn2" value="15"></div>
+            <div><label>نسبة الإنذار النهائي (%):</label><input type="number" step="0.5" id="cfgWarnFinal" value="20"></div>
+            <div><label>نسبة الحرمان النهائي (%):</label><input type="number" step="0.5" id="cfgBarred" value="25"></div>
+          </div>
+        </div>
+        <input type="hidden" id="cfgPracMax" value="10">
+
+        <table>
+          <thead>
+            <tr>
+              <th>رمز المقرر</th>
+              <th>اسم المقرر</th>
+              <th>عدد المعامل</th>
+              <th>درجة المشاركة الخاصة بالمقرر</th>
+              <th>حذف</th>
+            </tr>
+          </thead>
+          <tbody id="coursesBody"></tbody>
+          <tfoot>
+            <tr style="background:#f1f5f9; font-weight:bold;">
+              <td colspan="2">إجمالي معامل ودرجات المشاركة للبلوك</td>
+              <td id="totLabsCell">0</td>
+              <td id="totScoreCell">0</td>
+              <td><button type="button" class="btn btn-primary btn-sm" onclick="addCourseRow()">+ مقرر</button></td>
+            </tr>
+          </tfoot>
+        </table>
+        <button type="button" class="btn btn-green" style="margin-top:12px; width:100%;" onclick="saveControlConfig()">💾 حفظ إعدادات البلوك ونسب الإنذارات والمقررات</button>
+      </div>
+
+      <div class="card">
+        <h2>📂 استيراد كشوف الطلاب والمعيدين وتحميل قوالب Excel (CSV) الجاهزة</h2>
+        <div class="grid-2">
+          <div class="import-box">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <strong style="color:var(--primary);">1. كشف الطلاب (.csv):</strong>
+              <button type="button" class="btn btn-outline btn-sm" onclick="downloadExcelTemplate('STUDENTS')">📥 تحميل قالب الطلاب</button>
+            </div>
+            <p style="font-size:0.8rem; color:#475569; margin:6px 0 8px;">الأعمدة: (الرقم الأكاديمي | الاسم الكامل | النوع طلاب/طالبات | رقم المجموعة | المستوى)</p>
+            <input type="file" id="fileStudents" accept=".csv,.txt" style="margin-bottom:8px; background:#fff;">
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary btn-sm" onclick="importCsvFile('STUDENTS', false)">➕ إضافة للكشف الحالي</button>
+              <button type="button" class="btn btn-red btn-sm" onclick="importCsvFile('STUDENTS', true)">🔄 استبدال الكشف بالكامل</button>
+            </div>
+          </div>
+
+          <div class="import-box">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <strong style="color:var(--primary);">2. كشف تكاليف المعيدين (.csv):</strong>
+              <button type="button" class="btn btn-outline btn-sm" onclick="downloadExcelTemplate('DEMOS')">📥 تحميل قالب المعيدين</button>
+            </div>
+            <p style="font-size:0.8rem; color:#475569; margin:6px 0 8px;">الأعمدة: (اسم المعيد | رمز المقرر | النوع | المجموعات | الجوال | PIN اختياري)</p>
+            <input type="file" id="fileDemos" accept=".csv,.txt" style="margin-bottom:8px; background:#fff;">
+            <button type="button" class="btn btn-green btn-sm" onclick="importCsvFile('DEMOS', false)">📥 رفع واستيراد قائمة المعيدين</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="backupCard" class="card hidden">
+        <h2>☁️ النسخ الاحتياطي التلقائي</h2>
+        <p id="backupStatusText">جارٍ تحميل الحالة...</p>
+        <p id="backupLastText"></p>
+        <p><a id="backupFolderLink" class="hidden" target="_blank" rel="noopener noreferrer">فتح مجلد النسخ الاحتياطي</a></p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;"><button type="button" id="backupToggleBtn" class="btn btn-primary" disabled onclick="changeBackupTrigger()">تفعيل النسخ الأسبوعي</button><button type="button" class="btn btn-green" onclick="manualBackup()">نسخ احتياطي الآن</button></div>
+        <p>النسخ الأسبوعي يوم الجمعة قرابة الساعة 2 صباحاً بتوقيت المشروع.</p>
+      </div>
+      <div id="securityCard" class="card hidden">
+        <h2>🔐 إدارة كلمة سر المدير العام وصلاحيات المساعدين وتجهيز بلوك جديد</h2>
+        <div class="grid-3">
+          <div><label>🔑 الرمز السري للمدير العام:</label><input type="text" id="secAdminPin"></div>
+          <div><label>🛠️ رمز مساعد المدير (صلاحية تعديل):</label><input type="text" id="secAssEditPin" placeholder="مثال: 3030"></div>
+          <div><label>👁️ رمز مساعد المدير (مشاهدة فقط):</label><input type="text" id="secAssViewPin" placeholder="مثال: 4040"></div>
+        </div>
+        <button type="button" class="btn btn-dark" style="margin-top:12px; width:100%;" onclick="savePinsConfig()">💾 حفظ وتحديث كلمات السر والصلاحيات</button>
+
+        <hr style="border:0; border-top:1px solid #e2e8f0; margin:16px 0;">
+        <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:12px; margin-bottom:14px;">
+          <strong style="color:var(--primary); display:block; margin-bottom:6px;">🎓 رابط بوابة الاستعلام الذاتي المستقلة للطلاب:</strong>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <input type="text" id="studentPortalLinkBox" readonly style="flex:1; direction:ltr; font-size:0.82rem; background:#fff;">
+            <button type="button" class="btn btn-primary btn-sm" onclick="copyStudentPortalLink()">📋 نسخ رابط الطلاب</button>
+          </div>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+          <div>
+            <strong style="color:#0284c7;">📦 أرشفة نسخة احتياطية كاملة في Google Drive:</strong>
+            <div style="font-size:0.82rem; color:#475569;">ينشئ نسخة مستقلة باسم البلوك والتاريخ في مجلد «أرشيف_كنترول_المعامل» قبل التصفير.</div>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" onclick="handleArchiveBlock()">📦 أرشفة البلوك في Drive</button>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+          <div>
+            <strong style="color:#dc2626;">🔄 تصفير سجلات المعامل لبدء بلوك جديد:</strong>
+            <div style="font-size:0.82rem; color:#475569;">يمسح سجلات الحضور والمشاركة والأوسبي السابقة مع الإبقاء على أسماء ومجموعات الطلاب.</div>
+          </div>
+          <button type="button" class="btn btn-red btn-sm" onclick="handleResetNewBlock()">⚠️ تصفير السجلات لبلوك جديد</button>
+        </div>
+
+        <hr style="border:0; border-top:1px solid #e2e8f0; margin:16px 0;">
+        <div>
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <strong style="color:var(--primary);">🛡️ سجل الرقابة والمراجعة الأمنية (آخر 30 حركة حساسة):</strong>
+            <button type="button" class="btn btn-outline btn-sm" onclick="loadAuditLogsTable()">👁️ عرض / تحديث سجل الرقابة</button>
+          </div>
+          <div id="auditLogsWrap" class="hidden" style="max-height:260px; overflow-y:auto; margin-top:8px;">
+            <table>
+              <thead><tr><th>التاريخ والوقت</th><th>الصلاحية</th><th>الإجراء</th><th>التفاصيل</th></tr></thead>
+              <tbody id="auditLogsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="noticesPrintCard" class="card hidden">
+      <div class="no-print" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;"><strong>معاينة الإشعارات</strong><button type="button" class="btn btn-primary btn-sm" onclick="window.print()">🖨️ طباعة / حفظ PDF</button><button type="button" class="btn btn-dark btn-sm" onclick="document.getElementById('noticesPrintCard').classList.add('hidden')">إغلاق</button></div>
+      <div id="noticesPrintContent"></div>
+    </div>
+
+    <!-- ==================== معاينة الطباعة الرسمية مع تذييل التوقيعات ==================== -->
+    <div id="printReportCard" class="card hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;" class="no-print">
+        <h2 style="margin:0; border:0;">📄 معاينة الكشف الرسمي والطباعة</h2>
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="btn btn-primary btn-sm" onclick="window.print()">🖨️ طباعة الكشف / حفظ PDF</button>
+          <button type="button" class="btn btn-dark btn-sm" onclick="document.getElementById('printReportCard').classList.add('hidden')">✖ إغلاق المعاينة</button>
+        </div>
+      </div>
+      <div style="text-align:center; border-bottom:2px solid #0f172a; padding-bottom:10px; margin-bottom:12px;">
+        <div style="font-weight:bold; font-size:1.05rem;">جامعة صنعاء - كلية الطب والعلوم الصحية - كنترول المعامل</div>
+        <div id="reportHeaderPrint" style="font-weight:bold; font-size:1rem; color:#0284c7; margin-top:4px;"></div>
+      </div>
+      <div id="printCustomContent"></div>
+      <div style="overflow-x:auto;">
+        <table id="reportTable"></table>
+      </div>
+      <div id="printFooterSignatures" class="print-signatures"></div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  const EXTERNAL_API_URL = "https://script.google.com/macros/s/AKfycbxgj1USOrIigVQ-K_4CrrjbFrrolrnziFOtkBVR4ycaBVzZXFmrS2tM8j0Y8Kbfpe_2/exec";
+  (function() {
+    if (!EXTERNAL_API_URL && window.google && window.google.script && window.google.script.run) return;
+    function makeRunner(success, failure, userObject) {
+      return new Proxy({}, { get: function(target, key) {
+        if (key === 'withSuccessHandler') return function(fn) { return makeRunner(fn, failure, userObject); };
+        if (key === 'withFailureHandler') return function(fn) { return makeRunner(success, fn, userObject); };
+        if (key === 'withUserObject') return function(obj) { return makeRunner(success, failure, obj); };
+        if (typeof key !== 'string' || key === 'then') return undefined;
+        return function() {
+          var args = Array.prototype.slice.call(arguments);
+          var task = Promise.resolve().then(function() {
+            if (!EXTERNAL_API_URL) throw new Error('لم يتم إعداد رابط واجهة برمجة التطبيقات.');
+            return fetch(EXTERNAL_API_URL, {method:'POST', redirect:'follow', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({action:key, args:args})});
+          }).then(function(response) {
+            if (!response.ok) throw new Error('تعذر الاتصال بالخادم (' + response.status + ').');
+            return response.json();
+          }).then(function(payload) {
+            if (!payload || payload.ok !== true) throw new Error(payload && payload.error || 'استجابة الخادم غير صالحة.');
+            return payload.result;
+          });
+          task.then(function(result) { if (typeof success === 'function') success(result, userObject); }, function(error) {
+            if (typeof failure === 'function') failure(error, userObject);
+            else if (failure !== null && window.console) console.error(error);
+          });
+        };
+      }});
+    }
+    if (!window.google) window.google = {};
+    if (!window.google.script) window.google.script = {};
+    window.google.script.run = makeRunner(undefined, undefined, undefined);
+  })();
+
+  var SITE_PORTAL_URL = "https://sites.google.com/view/heart-block-43";
+  var DIRECT_APP_URL  = "https://script.google.com/macros/s/AKfycbxgj1USOrIigVQ-K_4CrrjbFrrolrnziFOtkBVR4ycaBVzZXFmrS2tM8j0Y8Kbfpe_2/exec";
+
+  var state = {
+    role: null, subRole: null, settings: null, demo: null, authToken: null,
+    courses: [], demonstrators: [], trackingList: [], ospeStudents: [],
+    levelsList: [], session: null, lastStudentReport: null
+  };
+
+  var idleTimer = null, idleDeadline = 0, IDLE_LIMIT = 30 * 60 * 1000;
+  function resetIdleTimer() {
+    if (!state.authToken) return;
+    if (idleDeadline && Date.now() >= idleDeadline) { checkIdle(); return; }
+    idleDeadline = Date.now() + IDLE_LIMIT;
+    clearTimeout(idleTimer); idleTimer = setTimeout(checkIdle, IDLE_LIMIT);
+  }
+  function checkIdle() {
+    if (!state.authToken) return;
+    var remaining = idleDeadline - Date.now();
+    if (remaining > 0) { idleTimer = setTimeout(checkIdle, remaining); return; }
+    document.getElementById('customModal').classList.add('hidden');
+    document.getElementById('demoFormModal').classList.add('hidden');
+    handleSessionResponse({ sessionExpired: true });
+  }
+  ['pointerdown', 'keydown', 'touchstart', 'scroll'].forEach(function(name) { document.addEventListener(name, resetIdleTimer, { passive: true }); });
+  document.addEventListener('visibilitychange', function() { if (!document.hidden && state.authToken) checkIdle(); });
+  function setDrawer(open) {
+    document.getElementById('controlSidebar').classList.toggle('open', open);
+    document.getElementById('drawerBackdrop').classList.toggle('hidden', !open);
+    document.querySelector('.drawer-toggle').setAttribute('aria-expanded', String(open));
+  }
+  document.addEventListener('keydown', function(e) { if (e.key === 'Escape') setDrawer(false); });
+  function togglePinVisibility(button) {
+    var input = document.getElementById('pinInput'), visible = input.type === 'password';
+    input.type = visible ? 'text' : 'password';
+    button.setAttribute('aria-pressed', String(visible));
+    button.setAttribute('aria-label', visible ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور');
+  }
+  function applyTheme(dark) {
+    document.body.classList.toggle('dark', dark);
+    document.getElementById('themeToggle').textContent = dark ? '☀️' : '🌙';
+    document.getElementById('themeToggle').setAttribute('aria-label', dark ? 'تفعيل الوضع النهاري' : 'تفعيل الوضع الليلي');
+  }
+  function toggleTheme() {
+    var dark = !document.body.classList.contains('dark'); applyTheme(dark);
+    try { localStorage.setItem('control_theme', dark ? 'dark' : 'light'); } catch (e) {}
+  }
+  try { applyTheme(localStorage.getItem('control_theme') === 'dark'); } catch (e) {}
+  function demoSelectionKey() { return 'control_demo_selection_' + encodeURIComponent(state.demo.id); }
+  function saveDemoSelection() {
+    try { var values = {}; ['selDemoLevel', 'selGender', 'selGroup', 'selLab'].forEach(function(id) { values[id] = document.getElementById(id).value; }); localStorage.setItem(demoSelectionKey(), JSON.stringify(values)); } catch (e) {}
+  }
+  function restoreDemoSelection() {
+    try { var values = JSON.parse(localStorage.getItem(demoSelectionKey()) || '{}');
+      ['selDemoLevel', 'selGender', 'selGroup', 'selLab'].forEach(function(id) { var el = document.getElementById(id); if (Array.prototype.some.call(el.options, function(option) { return option.value === values[id]; })) el.value = values[id]; });
+    } catch (e) {}
+  }
+
+  function escapeHtml(str) {
+    return String(str == null ? '' : str).replace(/[&<>"']/g, function(c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; });
+  }
+
+  function showLoader(show) {
+    var el = document.getElementById('loader');
+    if (el) el.classList.toggle('hidden', !show);
+  }
+
+  function handleServerFailure(err) {
+    showLoader(false);
+    showMessage('تعذر الاتصال بالخادم. يرجى التحقق من الاتصال والمحاولة مجدداً. ' + ((err && err.message) || ''), 'خطأ في الاتصال', '⚠️');
+  }
+
+  function handleSessionResponse(res) {
+    if (!res || !res.sessionExpired) return false;
+    state.authToken = null;
+    clearTimeout(idleTimer);
+    idleDeadline = 0;
+    setDrawer(false);
+    document.body.classList.remove('control-active');
+    state.role = null;
+    state.subRole = null;
+    state.demo = null;
+    state.session = null;
+    state.settings = null;
+    state.demonstrators = [];
+    state.trackingList = [];
+    state.ospeStudents = [];
+    state.lastStudentReport = null;
+    showLoader(false);
+    document.getElementById('demoView').classList.add('hidden');
+    document.getElementById('controlView').classList.add('hidden');
+    document.getElementById('loginView').classList.remove('hidden');
+    document.getElementById('pinInput').value = '';
+    document.getElementById('loginStatusMsg').innerText = 'انتهت الجلسة. يرجى تسجيل الدخول مجدداً.';
+    showMessage('انتهت الجلسة. يرجى تسجيل الدخول مجدداً.', 'انتهاء الجلسة', '🔒');
+    return true;
+  }
+
+  function showMessage(msg, title, icon) {
+    document.getElementById('modalIcon').innerText = icon || '✅';
+    document.getElementById('modalTitle').innerText = title || 'إشعار النظام';
+    document.getElementById('modalMsg').innerText = msg;
+    document.getElementById('modalBtnCancel').classList.add('hidden');
+    var btnOk = document.getElementById('modalBtnConfirm');
+    btnOk.innerText = 'موافق';
+    btnOk.onclick = function() { document.getElementById('customModal').classList.add('hidden'); };
+    document.getElementById('customModal').classList.remove('hidden');
+  }
+
+  function showConfirm(msg, onConfirm, title) {
+    document.getElementById('modalIcon').innerText = '⚠️';
+    document.getElementById('modalTitle').innerText = title || 'تأكيد العملية';
+    document.getElementById('modalMsg').innerText = msg;
+    var btnCancel = document.getElementById('modalBtnCancel');
+    btnCancel.classList.remove('hidden');
+    btnCancel.onclick = function() { document.getElementById('customModal').classList.add('hidden'); };
+
+    var btnOk = document.getElementById('modalBtnConfirm');
+    btnOk.innerText = 'نعم، تأكيد';
+    btnOk.onclick = function() {
+      document.getElementById('customModal').classList.add('hidden');
+      onConfirm();
+    };
+    document.getElementById('customModal').classList.remove('hidden');
+  }
+
+  function switchControlTab(tabKey) {
+    var tabs = ['DASH', 'QUERY', 'REPORTS', 'DEMOS', 'OSPE', 'SETTINGS'];
+    for (var i = 0; i < tabs.length; i++) {
+      var k = tabs[i];
+      var btn = document.getElementById('tabBtn_' + k);
+      var pane = document.getElementById('tabPane_' + k);
+      if (btn) btn.classList.toggle('active', k === tabKey);
+      if (pane) pane.classList.toggle('hidden', k !== tabKey);
+    }
+    document.getElementById('printReportCard').classList.add('hidden');
+    document.getElementById('noticesPrintCard').classList.add('hidden');
+    setDrawer(false);
+  }
+
+  function doLogin() {
+    var pin = document.getElementById('pinInput').value.trim();
+    var stMsg = document.getElementById('loginStatusMsg');
+    var btn = document.getElementById('loginBtn');
+    if (!pin) {
+      stMsg.innerText = '⚠️ يرجى إدخال الرمز السري أولاً';
+      return;
+    }
+    stMsg.style.color = '#0284c7';
+    stMsg.innerText = '⏳ جاري التحقق من الرمز السري والاتصال بالسحابة...';
+    btn.disabled = true;
+    btn.innerText = '⏳ جاري الدخول...';
+    showLoader(true);
+
+    google.script.run.withFailureHandler(handleServerFailure)
+      .withFailureHandler(function(err) {
+        showLoader(false);
+        btn.disabled = false;
+        btn.innerText = 'دخول النظام ⬅️';
+        stMsg.style.color = '#dc2626';
+        stMsg.innerText = '❌ خطأ في الاتصال: ' + err.message;
+      })
+      .withSuccessHandler(function(res) {
+        if (handleSessionResponse(res)) return;
+        showLoader(false);
+        btn.disabled = false;
+        btn.innerText = 'دخول النظام ⬅️';
+        if (!res) {
+          stMsg.style.color = '#dc2626';
+          stMsg.innerText = '⚠️ لم ترد استجابة من الخادم، يرجى تحديث النشر.';
+          return;
+        }
+        if (!res.success) {
+          stMsg.style.color = '#dc2626';
+          stMsg.innerText = '🔒 ' + res.message;
+          showMessage(res.message, 'رفض الدخول', '🔒');
+          return;
+        }
+        stMsg.innerText = '';
+        state.authToken = res.authToken;
+        resetIdleTimer();
+        state.role = res.role;
+        state.subRole = res.subRole || null;
+        state.settings = res.settings;
+        state.levelsList = res.levelsList || [];
+        document.getElementById('hdrTitle').innerText = res.settings.blockName + ' - ' + res.settings.levelName;
+        document.getElementById('loginView').classList.add('hidden');
+
+        if (res.role === 'DEMO') {
+          state.demo = res.demo;
+          initDemoPortal();
+        } else if (res.role === 'CONTROL') {
+          state.courses = res.courses || [];
+          state.demonstrators = res.demonstrators || [];
+          state.trackingList = res.trackingList || [];
+          initControlPortal(res.summaryStats);
+        }
+      })
+      .loginUser(pin);
+  }
+
+  function logout() { state.authToken = null; location.reload(); }
+
+  // ==================== الحفظ التلقائي المحلي (localStorage) لبوابة المعيد ====================
+  function getLocalDraftKey() {
+    if (!state.session || !state.session.sessionKey) return null;
+    return 'ctrl_local_draft_' + state.session.sessionKey;
+  }
+
+  function saveLocalDraftBackup() {
+    var key = getLocalDraftKey();
+    if (!key || !state.session || state.session.status === 'SUBMITTED') return;
+    try {
+      var map = {};
+      for (var i = 0; i < state.session.students.length; i++) {
+        var st = state.session.students[i];
+        map[st.id] = { present: st.present, partScore: st.partScore };
+      }
+      localStorage.setItem(key, JSON.stringify(map));
+      var notice = document.getElementById('localSaveNotice');
+      if (notice) notice.classList.remove('hidden');
+    } catch (e) {}
+  }
+
+  function restoreLocalDraftIfAny(sess) {
+    var key = 'ctrl_local_draft_' + sess.sessionKey;
+    try {
+      var raw = localStorage.getItem(key);
+      if (!raw || sess.status === 'SUBMITTED') return false;
+      var saved = JSON.parse(raw);
+      for (var i = 0; i < sess.students.length; i++) {
+        var st = sess.students[i];
+        if (saved[st.id]) {
+          st.present = saved[st.id].present;
+          if (!sess.partSubmitted && saved[st.id].partScore !== undefined) {
+            st.partScore = saved[st.id].partScore;
+          }
+        }
+      }
+      return true;
+    } catch (e) { return false; }
+  }
+
+  function clearLocalDraftBackup() {
+    var key = getLocalDraftKey();
+    if (key) {
+      try { localStorage.removeItem(key); } catch (e) {}
+    }
+    var notice = document.getElementById('localSaveNotice');
+    if (notice) notice.classList.add('hidden');
+  }
+
+  // ==================== بوابة المعيد ====================
+  function initDemoPortal() {
+    document.getElementById('demoView').classList.remove('hidden');
+    var d = state.demo;
+    var maxSc = d.courseMaxPartScore || 10;
+    document.getElementById('demoWelcome').innerText = 'مرحباً ' + d.name + ' | مقرر: ' + d.courseName;
+    document.getElementById('demoMeta').innerText = d.levelName + ' | عدد معامل المقرر: ' + d.requiredLabs + ' | درجة المشاركة: ' + maxSc;
+    document.getElementById('courseMaxLbl').innerText = maxSc;
+
+    var selLvl = document.getElementById('selDemoLevel');
+    selLvl.textContent = '';
+    var levelOption = document.createElement('option');
+    levelOption.value = d.levelName;
+    levelOption.textContent = d.levelName;
+    selLvl.appendChild(levelOption);
+
+    var selG = document.getElementById('selGender');
+    selG.innerHTML = d.gender === 'الكل'
+      ? '<option value="طالبات">طالبات</option><option value="طلاب">طلاب</option>'
+      : '<option value="' + escapeHtml(d.gender) + '">' + escapeHtml(d.gender) + '</option>';
+
+    var selGrp = document.getElementById('selGroup');
+    var grpHtml = '';
+    for (var i = 0; i < d.groups.length; i++) {
+      grpHtml += '<option value="' + escapeHtml(d.groups[i]) + '">المجموعة ' + escapeHtml(d.groups[i]) + '</option>';
+    }
+    selGrp.innerHTML = grpHtml;
+
+    var selL = document.getElementById('selLab');
+    var labsHtml = '';
+    for (var l = 1; l <= d.requiredLabs; l++) {
+      labsHtml += '<option value="' + l + '">المعمل رقم ' + l + '</option>';
+    }
+    selL.innerHTML = labsHtml;
+
+    restoreDemoSelection();
+    loadSession();
+  }
+
+  function loadSession() {
+    saveDemoSelection();
+    refreshDemoLabStatuses();
+    var d = state.demo;
+    var gender = document.getElementById('selGender').value;
+    var groupNo = document.getElementById('selGroup').value;
+    var labNo = document.getElementById('selLab').value;
+
+    showLoader(true);
+    google.script.run.withFailureHandler(handleServerFailure)
+      .withFailureHandler(function(err) { showLoader(false); showMessage(err.message, 'خطأ', '❌'); })
+      .withSuccessHandler(function(sess) {
+        if (handleSessionResponse(sess)) return;
+        showLoader(false);
+        if (!sess || sess.success === false) {
+          showMessage(sess && sess.message ? sess.message : 'تعذر تحميل المجموعة.', 'تنبيه', '⚠️');
+          return;
+        }
+        var restored = restoreLocalDraftIfAny(sess);
+        state.session = sess;
+        document.getElementById('sessionBanner').classList.remove('hidden');
+        document.getElementById('studentsCard').classList.remove('hidden');
+        document.getElementById('localSaveNotice').classList.toggle('hidden', !restored);
+        document.getElementById('stCount').innerText = sess.students.length;
+        document.getElementById('lblLabProgress').innerText = 'المعامل المرسلة: ' + sess.submittedLabsCount + ' من ' + sess.requiredLabs;
+
+        var stBadge = document.getElementById('lblSessionStatus');
+        var cdLbl = document.getElementById('lblCountdown');
+        var isLocked = (sess.status === 'SUBMITTED');
+
+        if (isLocked) {
+          stBadge.className = 'badge badge-sub';
+          stBadge.innerText = 'معتمد ومُرسل للكنترول 🔒';
+          cdLbl.innerText = 'تم اعتماد هذا المعمل نهائياً ولا يمكن تعديل تحضيره.';
+        } else if (sess.status === 'DRAFT') {
+          stBadge.className = 'badge badge-draft';
+          stBadge.innerText = 'محفوظ كمسودة 📝';
+          cdLbl.innerText = '⏳ متبقي ' + sess.remainingHours + ' ساعة قبل الإرسال التلقائي للكنترول.';
+        } else {
+          stBadge.className = 'badge badge-draft';
+          stBadge.innerText = 'جديد (غير محفوظ)';
+          cdLbl.innerText = 'احفظ التحضير كمسودة أولاً، ثم أرسله يدوياً أو سيُرسل تلقائياً بعد 3 أيام.';
+        }
+
+        document.getElementById('btnMarkAllPres').disabled = isLocked;
+        document.getElementById('btnDraft').disabled = isLocked && sess.partSubmitted;
+        document.getElementById('btnSendAtt').disabled = isLocked || (sess.status === 'NEW');
+
+        var btnPart = document.getElementById('btnSendPart');
+        if (sess.partSubmitted) {
+          btnPart.disabled = true;
+          btnPart.innerText = '✅ تم إرسال درجات مشاركة المقرر نهائياً';
+        } else if (sess.submittedLabsCount < sess.requiredLabs) {
+          btnPart.disabled = true;
+          btnPart.innerText = '🔒 إرسال المشاركة (يُفتح بعد المعمل ' + sess.requiredLabs + ')';
+        } else {
+          btnPart.disabled = false;
+          btnPart.innerText = '🏆 إرسال درجات مشاركة المقرر الآن';
+        }
+
+        renderStudentsList(sess.students, isLocked, sess.partSubmitted);
+      })
+      .getGroupSession(d.courseCode, labNo, gender, groupNo, d.requiredLabs, state.authToken);
+  }
+
+  var labStatusRequest = 0;
+  function refreshDemoLabStatuses() {
+    var request = ++labStatusRequest, level = document.getElementById('selDemoLevel').value;
+    var gender = document.getElementById('selGender').value, group = document.getElementById('selGroup').value;
+    google.script.run.withFailureHandler(function() {}) .withSuccessHandler(function(res) {
+      if (request !== labStatusRequest || !state.authToken) return;
+      if (handleSessionResponse(res)) return;
+      if (!res || !res.success) { if (res && res.message) showMessage(res.message, 'حالات المعامل', '⚠️'); return; }
+      var options = document.getElementById('selLab').options;
+      res.statuses.forEach(function(item) {
+        for (var i = 0; i < options.length; i++) if (options[i].value === String(item.labNo)) options[i].textContent = 'المعمل ' + item.labNo + (item.status === 'SUBMITTED' ? ' ✅ مرسل' : item.status === 'DRAFT' ? ' 📝 مسودة' : item.status === 'NEW' ? ' ⬜ جديد' : ' ⚠️ حالة غير معروفة');
+      });
+    }).getDemoLabStatuses(level, gender, group, state.authToken);
+  }
+
+  function renderStudentsList(students, attLocked, partLocked) {
+    var maxSc = state.demo.courseMaxPartScore || 10;
+    var container = document.getElementById('studentsList');
+    var html = '';
+    for (var idx = 0; idx < students.length; idx++) {
+      var st = students[idx];
+      var isPres = (st.present == 1);
+      html += '<div id="stCard_' + idx + '" data-search="' + escapeHtml(st.name) + ' ' + escapeHtml(st.id) + '" class="student-card ' + (isPres ? '' : 'absent-card') + '">' +
+        '<div class="st-header">' +
+          '<div class="st-title">' + (idx + 1) + '. ' + escapeHtml(st.name) + '</div>' +
+          '<span class="st-id-badge">' + escapeHtml(st.id) + '</span>' +
+        '</div>' +
+        '<div class="st-actions">' +
+          '<button type="button" id="attBtn_' + idx + '" class="toggle-btn ' + (isPres ? 'pres-yes' : 'pres-no') + '" ' +
+            (attLocked ? 'disabled' : '') + ' onclick="togglePres(' + idx + ')">' +
+            (isPres ? '☑ حاضر (اضغط للغياب)' : '☐ غائب (اضغط للحضور)') +
+          '</button>' +
+          '<input type="number" step="0.25" min="0" max="' + escapeHtml(maxSc) + '" id="partInp_' + idx + '" class="part-input" placeholder="المشاركة / ' + escapeHtml(maxSc) + '" ' +
+            'value="' + escapeHtml(st.partScore) + '" ' + (partLocked ? 'disabled' : '') + ' onchange="updatePart(' + idx + ', this, ' + Number(maxSc) + ')">' +
+        '</div>' +
+      '</div>';
+    }
+    container.innerHTML = html;
+  }
+
+  function markAllPresent() {
+    if (!state.session || state.session.status === 'SUBMITTED') return;
+    for (var idx = 0; idx < state.session.students.length; idx++) {
+      state.session.students[idx].present = 1;
+      var btn = document.getElementById('attBtn_' + idx);
+      var card = document.getElementById('stCard_' + idx);
+      if (btn) {
+        btn.className = 'toggle-btn pres-yes';
+        btn.innerText = '☑ حاضر (اضغط للغياب)';
+      }
+      if (card) card.classList.remove('absent-card');
+    }
+    saveLocalDraftBackup();
+  }
+
+  function filterDemoStudents() {
+    var q = document.getElementById('demoSearchInput').value.trim();
+    var cards = document.querySelectorAll('#studentsList .student-card');
+    for (var i = 0; i < cards.length; i++) {
+      var text = cards[i].getAttribute('data-search') || '';
+      cards[i].classList.toggle('hidden', q !== '' && text.indexOf(q) === -1);
+    }
+  }
+
+  function applyBulkPartScore() {
+    if (state.session.partSubmitted) return showMessage('تم إرسال درجات المشاركة مسبقاً ولا يمكن تعديلها.', 'تنبيه', '🔒');
+    var maxSc = state.demo.courseMaxPartScore || 10;
+    var val = document.getElementById('bulkPartVal').value.trim();
+    if (val === '' || Number(val) < 0 || Number(val) > maxSc) {
+      return showMessage('يرجى إدخال درجة صحيحة بين 0 و ' + maxSc, 'تنبيه', '⚠️');
+    }
+    for (var idx = 0; idx < state.session.students.length; idx++) {
+      state.session.students[idx].partScore = Number(val);
+      var inp = document.getElementById('partInp_' + idx);
+      if (inp) inp.value = Number(val);
+    }
+    saveLocalDraftBackup();
+    showMessage('تم تعبئة الدرجة (' + val + ') لجميع طلاب المجموعة؛ اضغط حفظ كمسودة لرفعها للسحابة.', 'تمت التعبئة', '✍️');
+  }
+
+  function togglePres(idx) {
+    var st = state.session.students[idx];
+    st.present = (st.present == 1) ? 0 : 1;
+    var btn = document.getElementById('attBtn_' + idx);
+    var card = document.getElementById('stCard_' + idx);
+    btn.className = 'toggle-btn ' + (st.present == 1 ? 'pres-yes' : 'pres-no');
+    btn.innerText = st.present == 1 ? '☑ حاضر (اضغط للغياب)' : '☐ غائب (اضغط للحضور)';
+    card.classList.toggle('absent-card', st.present == 0);
+    saveLocalDraftBackup();
+  }
+
+  function updatePart(idx, inputEl, maxSc) {
+    var val = inputEl.value.trim();
+    if (val !== '' && (Number(val) < 0 || Number(val) > maxSc)) {
+      showMessage('عذراً، الدرجة القصوى لمشاركة هذا المقرر هي (' + maxSc + ') فقط!', 'تنبيه الدرجة', '⚠️');
+      inputEl.value = state.session.students[idx].partScore || '';
+      return;
+    }
+    state.session.students[idx].partScore = val;
+    saveLocalDraftBackup();
+  }
+
+  function handleSaveDraft() {
+    var payload = {
+      courseCode: state.demo.courseCode,
+      labNo: document.getElementById('selLab').value,
+      gender: document.getElementById('selGender').value,
+      groupNo: document.getElementById('selGroup').value,
+      demoName: state.demo.name,
+      records: state.session.students
+    };
+    showLoader(true);
+    google.script.run.withFailureHandler(handleServerFailure).withSuccessHandler(function(res) {
+        if (handleSessionResponse(res)) return;
+      showLoader(false);
+      showMessage(res.message, res.success ? 'تم الحفظ' : 'تنبيه', res.success ? '💾' : '⚠️');
+      if (res.success) {
+        clearLocalDraftBackup();
+        loadSession();
+      }
+    }).saveAsDraft(payload, state.authToken);
+  }
+
+  function handleSubmitAtt() {
+    showConfirm('هل أنت متأكد من إرسال التحضير نهائياً للكنترول؟ لن تتمكن من تعديل الحضور لهذا المعمل بعد الإرسال.', function() {
+      showLoader(true);
+      google.script.run.withFailureHandler(handleServerFailure).withSuccessHandler(function(res) {
+        if (handleSessionResponse(res)) return;
+        showLoader(false);
+        showMessage(res.message, res.success ? 'تم الاعتماد النهائي' : 'تنبيه', res.success ? '✅' : '⚠️');
+        if (res.success) {
+          clearLocalDraftBackup();
+          loadSession();
+        }
+      }).submitAttendanceFinal(state.session.sessionKey, 'MANUAL', state.authToken);
+    }, 'تأكيد إرسال التحضير');
+  }
+
+  function handleSubmitPart() {
+    var maxSc = state.demo.courseMaxPartScore || 10;
+    showConfirm('هل أنت متأكد من اعتماد وإرسال درجات المشاركة النهائية (من ' + maxSc + ') لجميع طلاب هذه المجموعة؟', function() {
+      var gender = document.getElementById('selGender').value;
+      var groupNo = document.getElementById('selGroup').value;
+      showLoader(true);
+      google.script.run.withFailureHandler(handleServerFailure).withSuccessHandler(function(res) {
+        if (handleSessionResponse(res)) return;
+        showLoader(false);
+        showMessage(res.message, res.success ? 'تم إرسال المشاركة' : 'تنبيه', res.success ? '🏆' : '⚠️');
+        if (res.success) {
+          clearLocalDraftBackup();
+          loadSession();
+        }
+      }).submitParticipationFinal(state.demo.courseCode, gender, groupNo, state.demo.name, state.demo.requiredLabs, maxSc, state.authToken);
+    }, 'تأكيد إرسال درجات المشاركة');
+  }
+
+  // ==================== بوابة الكنترول ====================
+  function initControlPortal(stats) {
+    document.body.classList.add('control-active');
+    document.getElementById('controlView').classList.remove('hidden');
+    updateStatsBoxes(stats);
+    var noticeLevel = document.getElementById('noticeLevel');
+    noticeLevel.length = 1;
+    state.levelsList.forEach(function(level) { var option = document.createElement('option'); option.value = level; option.textContent = level; noticeLevel.appendChild(option); });
+    var reportLevel = document.getElementById('repLevel');
+    reportLevel.length = 1;
+    state.levelsList.forEach(function(level) { var option = document.createElement('option'); option.value = level; option.textContent = level; reportLevel.appendChild(option); });
+    var reopenLevel = document.getElementById('reopenLevel');
+    reopenLevel.length = 1;
+    state.levelsList.forEach(function(level) {
+      var option = document.createElement('option');
+      option.value = level;
+      option.textContent = level;
+      reopenLevel.appendChild(option);
+    });
+    var editable = document.querySelectorAll('.edit-only');
+    for (var e = 0; e < editable.length; e++) editable[e].classList.toggle('hidden', state.subRole === 'ASSISTANT_VIEW');
+
+    var rBadge = document.getElementById('roleBadge');
+    if (state.subRole === 'ADMIN') {
+      rBadge.innerText = '👑 الصلاحية: المدير العام للنظام (كامل الصلاحيات)';
+      document.getElementById('securityCard').classList.remove('hidden');
+      document.getElementById('backupCard').classList.remove('hidden');
+      loadBackupStatus();
+      document.getElementById('secAdminPin').value = state.settings.controlPin;
+      document.getElementById('secAssEditPin').value = state.settings.assistantEditPin || '';
+      document.getElementById('secAssViewPin').value = state.settings.assistantViewPin || '';
+      var spBox = document.getElementById('studentPortalLinkBox');
+      if (spBox) spBox.value = DIRECT_APP_URL + '?page=student';
+    } else if (state.subRole === 'ASSISTANT_EDIT') {
+      rBadge.innerText = '🛠️ الصلاحية: مساعد مدير (صلاحية رصد وتعديل)';
+      document.getElementById('securityCard').classList.add('hidden');
+    } else if (state.subRole === 'ASSISTANT_VIEW') {
+      rBadge.innerText = '👁️ الصلاحية: مساعد مدير (مشاهدة واستعلام فقط)';
+      rBadge.className = 'badge badge-draft';
+      var editEls = document.querySelectorAll('.edit-only');
+      for (var i = 0; i < editEls.length; i++) editEls[i].classList.add('hidden');
+      document.getElementById('securityCard').classList.add('hidden');
+    }
+
+    document.getElementById('cfgLevel').value = state.settings.levelName;
+    document.getElementById('cfgBlock').value = state.settings.blockName;
+    document.getElementById('cfgAttMax').value = state.settings.attendanceMax;
+    document.getElementById('cfgOspeMax').value = state.settings.ospeMax || 20;
+    document.getElementById('cfgWarn1').value = state.settings.warn1Pct;
+    document.getElementById('cfgWarn2').value = state.settings.warn2Pct;
+    document.getElementById('cfgWarnFinal').value = state.settings.warnFinalPct;
+    document.getElementById('cfgBarred').value = state.settings.barredPct;
+
+    renderCoursesTable();
+    renderTrackingTable();
+    renderDemosTable();
+  }
+
+  function updateStatsBoxes(stats) {
+    if (!stats) return;
+    document.getElementById('stTotal').innerText = stats.totalStudents;
+    document.getElementById('stW1').innerText = stats.w1;
+    document.getElementById('stW2').innerText = stats.w2;
+    document.getElementById('stBarred').innerText = stats.w3;
+    document.getElementById('lblW1Pct').innerText = state.settings.warn1Pct || 10;
+    document.getElementById('lblW2Pct').innerText = state.settings.warn2Pct || 15;
+  }
+
+  function calcOverallCompletionPct() {
+    var totalReq = 0, totalDone = 0;
+    for (var i = 0; i < state.trackingList.length; i++) {
+      var parts = String(state.trackingList[i].progressText || '0 من 0').split('من');
+      var done = Number(parts[0]) || 0;
+      var req = Number(parts[1]) || 0;
+      totalDone += done;
+      totalReq += req;
+    }
+    var pct = totalReq > 0 ? Math.round((totalDone / totalReq) * 100) : 0;
+    pct = Math.max(0, Math.min(100, pct));
+    document.getElementById('stCompletionPct').innerText = pct + '%';
+    document.getElementById('blockProgressFill').style.width = pct + '%';
+    document.getElementById('blockProgress').setAttribute('aria-valuenow', String(pct));
+  }
+
+  function setOfficialPrintFooter() {
+    document.getElementById('printFooterSignatures').innerHTML =
+      '<div><strong>مسؤول كنترول المعامل:</strong> ........................</div>' +
+      '<div><strong>منسق البلوك / رئيس القسم:</strong> ........................</div>' +
+      '<div><strong>عميد الكلية:</strong> ........................</div>' +
+      '<div><strong>تاريخ الطباعة:</strong> ' + new Date().toLocaleDateString('ar-YE') + '</div>';
+  }
+
+  function searchStudentInControl() {
+    var q = document.getElementById('ctrlStudentQuery').value.trim();
+    if (!q) return showMessage('يرجى إدخال الرقم الأكاديمي أو جزء من اسم الطالب', 'تنبيه', '⚠️');
+    showLoader(true);
+    google.script.run.withFailureHandler(handleServerFailure).withSuccessHandler(function(res) {
+        if (handleSessionResponse(res)) return;
+      showLoader(false);
+      if (!res.success) return showMessage(res.message, 'لم يتم العثور', '🔍');
+      renderSingleStudentResult(res);
+    }).searchStudentReportInControl(q, state.authToken);
+  }
+
+  function renderSingleStudentResult(res) {
+    state.lastStudentReport = res;
+    document.getElementById('ctrlStudentResult').classList.remove('hidden');
+    document.getElementById('csName').innerText = '👤 ' + res.student.name;
+    document.getElementById('csMeta').innerText = 'الرقم الأكاديمي: ' + res.student.id + ' | ' + res.student.gender + ' - المجموعة ' + res.student.group + ' | ' + res.levelName;
+    document.getElementById('csAtt').innerText = res.stats.attendedLabs + ' من ' + res.stats.totalBlockLabs;
+    document.getElementById('csAbs').innerText = res.stats.absentLabs;
+    document.getElementById('csPct').innerText = res.stats.absencePct + '%';
+    document.getElementById('csOspe').innerText = res.stats.ospeScore + ' / ' + res.stats.ospeMax;
+    var wEl = document.getElementById('csWarn');
+    wEl.innerText = res.stats.warningStatus;
+    wEl.style.color = res.stats.warningColor;
+    document.getElementById('csAttList').innerText = res.stats.attendedListText;
+
+    var absContainer = document.getElementById('csAbsButtons');
+    if (!res.stats.absentItems || res.stats.absentItems.length === 0) {
+      absContainer.innerHTML = '<span style="color:#16a34a; font-weight:bold;">لا يوجد أي غياب مسجل على الطالب ✅</span>';
+    } else {
+      var btnsHtml = '';
+      for (var i = 0; i < res.stats.absentItems.length; i++) {
+        var item = res.stats.absentItems[i];
+        btnsHtml += '<button type="button" class="btn btn-red btn-sm" onclick="excuseAbsenceAt(' + i + ')">' +
+          '❌ ' + escapeHtml(item.label) + ' (اضغط للعذر الطبي)</button>';
+      }
+      absContainer.innerHTML = btnsHtml;
+    }
+
+    var pList = [];
+    for (var j = 0; j < res.stats.coursePartBreakdown.length; j++) {
+      var c = res.stats.coursePartBreakdown[j];
+      pList.push(c.courseName + ': (' + c.score + ' من ' + c.maxScore + ')');
+    }
+    document.getElementById('csPartList').innerText = pList.join(' | ');
+  }
+
+  function excuseAbsenceAt(index) {
+    var report = state.lastStudentReport;
+    var item = report && report.stats.absentItems[index];
+    if (item) handleExcuseAbsence(report.student.id, item.courseCode, item.labNo, item.label);
+  }
+
+  function handleExcuseAbsence(studentId, courseCode, labNo, label) {
+    if (state.subRole === 'ASSISTANT_VIEW') return showMessage('صلاحيتك للمشاهدة فقط ولا يمكنك تعديل الغياب.', 'تنبيه', '🔒');
+    showConfirm('هل تريد قبول عذر الطالب وتحويل غيابه في (' + label + ') إلى حاضر؟', function() {
+      showLoader(true);
+      google.script.run.withFailureHandler(handleServerFailure).withSuccessHandler(function(res) {
+        if (handleSessionResponse(res)) return;
+        showLoader(false);
+        showMessage(res.message, res.success ? 'تم قبول العذر' : 'خطأ', res.success ? '✅' : '❌');
+        if (res.success && res.updatedReport && res.updatedReport.success) {
+          renderSingleStudentResult(res.updatedReport);
+        }
+      }).excuseStudentAbsence(studentId, courseCode, labNo, state.authToken);
+    }, 'تأكيد قبول العذر الطبي');
+  }
+
+  function sendStudentReportWhatsApp() {
+    var r = state.lastStudentReport;
+    if (!r) return;
+    var phone = document.getElementById('ctrlStudentPhone').value.trim().replace(/[^0-9]/g, '');
+    if (!phone) return showMessage('يرجى كتابة رقم واتساب الطالب في الخانة المخصصة أولاً!', 'تنبيه', '📲');
+    if (phone.length === 9 && phone.charAt(0) === '7') phone = '967' + phone;
+
+    var pLines = [];
+    for (var i = 0; i < r.stats.coursePartBreakdown.length; i++) {
+      var c = r.stats.coursePartBreakdown[i];
+      pLines.push('• ' + c.courseName + ': ' + c.score + ' / ' + c.maxScore);
+    }
+    var msg = '📋 *إشعار كنترول المعامل - ' + r.blockName + '*\n' +
+              '👤 الطالب/ة: *' + r.student.name + '*\n' +
+              '🔢 الرقم الأكاديمي: ' + r.student.id + ' (' + r.student.gender + ' - م' + r.student.group + ')\n' +
+              '──────────────────\n' +
+              '✅ المعامل الحاضرة (' + r.stats.attendedLabs + '): ' + r.stats.attendedListText + '\n' +
+              '❌ المعامل الغائبة (' + r.stats.absentLabs + '): ' + r.stats.absentListText + '\n' +
+              '📊 نسبة الغياب الكلية: *' + r.stats.absencePct + '%*\n' +
+              '⚠️ الحالة الأكاديمية: *' + r.stats.warningStatus + '*\n' +
+              '──────────────────\n' +
+              '✍️ *درجات المشاركة المرصودة:*\n' + pLines.join('\n') + '\n' +
+              '🧪 درجة امتحان OSPE: ' + r.stats.ospeScore + ' / ' + r.stats.ospeMax;
+
+    window.open('https://wa.me/' + phone + '?text=' + encodeURIComponent(msg), '_blank');
+  }
+
+  function printSingleStudentReport() {
+    document.getElementById('noticesPrintCard').classList.add('hidden');
+    var r = state.lastStudentReport;
+    if (!r) return;
+    var card = document.getElementById('printReportCard');
+    card.classList.remove('hidden');
+    document.getElementById('reportHeaderPrint').innerText = 'إشعار حالة حضور ودرجات طالب - ' + r.blockName + ' (' + r.levelName + ')';
+    document.getElementById('reportTable').innerHTML = '';
+    var partRows = '';
+    for (var i = 0; i < r.stats.coursePartBreakdown.length; i++) {
+      var c = r.stats.coursePartBreakdown[i];
+      partRows += '<tr><td>' + escapeHtml(c.courseName) + '</td><td>' + escapeHtml(c.score) + '</td><td>' + escapeHtml(c.maxScore) + '</td></tr>';
+    }
+    document.getElementById('printCustomContent').innerHTML =
+      '<div style="border:2px solid #0f172a; border-radius:10px; padding:16px; margin-bottom:14px;">' +
+        '<p><strong>اسم الطالب/ة:</strong> ' + escapeHtml(r.student.name) + ' &nbsp;&nbsp;|&nbsp;&nbsp; <strong>الرقم الأكاديمي:</strong> ' + escapeHtml(r.student.id) + '</p>' +
+        '<p><strong>المجموعة:</strong> ' + escapeHtml(r.student.gender) + ' - المجموعة ' + escapeHtml(r.student.group) + ' &nbsp;&nbsp;|&nbsp;&nbsp; <strong>تاريخ الإصدار:</strong> ' + new Date().toLocaleDateString('ar-YE') + '</p>' +
+        '<hr>' +
+        '<p><strong>إجمالي معامل البلوك:</strong> ' + escapeHtml(r.stats.totalBlockLabs) + ' &nbsp;|&nbsp; <strong>عدد الحضور:</strong> ' + escapeHtml(r.stats.attendedLabs) + ' &nbsp;|&nbsp; <strong>عدد الغياب:</strong> ' + escapeHtml(r.stats.absentLabs) + '</p>' +
+        '<p><strong>✅ المعامل التي حضرها:</strong> ' + escapeHtml(r.stats.attendedListText) + '</p>' +
+        '<p><strong>❌ المعامل التي غاب فيها:</strong> ' + escapeHtml(r.stats.absentListText) + '</p>' +
+        '<p><strong>نسبة الغياب الكلية:</strong> ' + escapeHtml(r.stats.absencePct) + '% &nbsp;&nbsp;|&nbsp;&nbsp; <strong>الحالة الأكاديمية:</strong> <span style="color:' + escapeHtml(r.stats.warningColor) + '; font-weight:bold;">' + escapeHtml(r.stats.warningStatus) + '</span></p>' +
+        '<h4>بيان درجات المشاركة وامتحان OSPE:</h4>' +
+        '<table><thead><tr><th>البند / المقرر</th><th>الدرجة المرصودة</th><th>الدرجة العظمى</th></tr></thead><tbody>' +
+        partRows +
+        '<tr style="background:#f8fafc; font-weight:bold;"><td>امتحان الأوسبي العملي (OSPE)</td><td>' + escapeHtml(r.stats.ospeScore) + '</td><td>' + escapeHtml(r.stats.ospeMax) + '</td></tr>' +
+        '</tbody></table>' +
+      '</div>';
+    setOfficialPrintFooter();
+    card.scrollIntoView({ behavior: 'smooth' });
+  }
+
+  function downloadCsvRows(rows, fileName) {
+    var lines = [];
+    for (var i = 0; i < rows.length; i++) {
+      var row = rows[i];
+      var cells = [];
+      for (var j = 0; j < row.length; j++) {
+        var value = String(row[j] === undefined || row[j] === null ? '' : row[j]);
+        if (/^[\s]*[=+@\-\t\r]/.test(value)) value = "'" + value;
+        cells.push('"' + value.replace(/"/g, '""') + '"');
+      }
+      lines.push(cells.join(','));
+    }
+    var csvContent = '\uFEFF' + lines.join('\n');
+    var blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    var link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = fileName;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  }
+
+  function previewWarningNotices() {
+    showLoader(true);
+    google.script.run.withFailureHandler(handleServerFailure).withSuccessHandler(function(res) {
+      if (handleSessionResponse(res)) return;
+      showLoader(false);
+      if (!res || !res.success) return showMessage(res && res.message || 'تعذر تجهيز الإشعارات.', 'تنبيه', '⚠️');
+      if (!res.notices.length) return showMessage('لا توجد إشعارات مطابقة للمرشحات.', 'تنبيه', 'ℹ️');
+      var html = '';
+      for (var i=0; i<res.notices.length; i++) {
+        if (i % 4 === 0) html += '<section class="notice-page">';
+        var n = res.notices[i];
+        html += '<article class="notice-card"><div><div class="notice-heading">جامعة صنعاء<br>كلية الطب والعلوم الصحية<br>كنترول المعامل</div>' +
+          '<h3>' + escapeHtml(n.label) + '</h3>' +
+          '<p><strong>اسم الطالب:</strong> ' + escapeHtml(n.name) + '</p>' +
+          '<p><strong>الرقم الأكاديمي:</strong> ' + escapeHtml(n.id) + '</p>' +
+          '<p><strong>المستوى:</strong> ' + escapeHtml(n.level) + '</p>' +
+          '<p><strong>النوع / المجموعة:</strong> ' + escapeHtml(n.gender) + ' / ' + escapeHtml(n.group) + '</p>' +
+          '<p><strong>مرات الغياب:</strong> ' + escapeHtml(n.absenceCount) + '</p>' +
+          '<p><strong>تاريخ الإصدار:</strong> ' + escapeHtml(res.issuedAt) + '</p></div>' +
+          '<div class="notice-signatures"><span>توقيع الكنترول: ................</span><span>استلام الطالب: ................</span></div></article>';
+        if (i % 4 === 3 || i === res.notices.length - 1) html += '</section>';
+      }
+      document.getElementById('printReportCard').classList.add('hidden');
+      document.getElementById('noticesPrintContent').innerHTML = html;
+      var card = document.getElementById('noticesPrintCard'); card.classList.remove('hidden'); card.scrollIntoView({behavior:'smooth'});
+    }).getBatchWarningNotices(document.getElementById('noticeLevel').value, document.getElementById('noticeGender').value, document.getElementById('noticeType').value, state.authToken);
+  }
+
+  var weeklyBackupEnabled = false;
+  function loadBackupStatus() {
+    var button = document.getElementById('backupToggleBtn'); button.disabled = true;
+    google.script.run.withFailureHandler(function(err) { button.disabled = true; handleServerFailure(err); }).withSuccessHandler(function(res) {
+      if (handleSessionResponse(res)) return;
+      if (!res || !res.success) { document.getElementById('backupStatusText').textContent = (res && res.message) || 'تعذر تحميل الحالة.'; return; }
+      weeklyBackupEnabled = res.enabled;
+      document.getElementById('backupStatusText').textContent = 'النسخ الأسبوعي: ' + (res.enabled ? 'مفعّل' : 'متوقف');
+      document.getElementById('backupLastText').textContent = 'آخر نسخة ناجحة: ' + (res.lastBackup ? new Date(res.lastBackup).toLocaleString('ar-YE', {timeZone:'Asia/Aden'}) : 'لا توجد');
+      button.textContent = res.enabled ? 'إيقاف النسخ الأسبوعي' : 'تفعيل النسخ الأسبوعي'; button.disabled = false;
+      var link = document.getElementById('backupFolderLink');
+      link.classList.toggle('hidden', !res.folderUrl);
+      if (res.folderUrl && /^https:\/\/drive\.google\.com\//.test(res.folderUrl)) link.href = res.folderUrl; else { link.removeAttribute('href'); link.classList.add('hidden'); }
+    }).getWeeklyBackupStatus(state.authToken);
+  }
+  function changeBackupTrigger() {
+    var enable = !weeklyBackupEnabled; showLoader(true);
+    google.script.run.withFailureHandler(handleServerFailure).withSuccessHandler(function(res) {
+      if (handleSessionResponse(res)) return; showLoader(false);
+      showMessage(res.message, 'النسخ الاحتياطي', res.success ? '✅' : '⚠️'); loadBackupStatus();
+    }).toggleWeeklyBackupTrigger(state.authToken, enable);
+  }
+  function manualBackup() {
+    showLoader(true);
+    google.script.run.withFailureHandler(handleServerFailure).withSuccessHandler(function(res) {
+      if (handleSessionResponse(res)) return; showLoader(false);
+      showMessage(res.message, 'النسخ الاحتياطي', res.success ? '✅' : '⚠️'); loadBackupStatus();
+    }).runManualBackupNow(state.authToken);
+  }
+
+  function runPreflightAudit() {
+    showLoader(true);
+    google.script.run.withFailureHandler(handleServerFailure).withSuccessHandler(function(res) {
+      if (handleSessionResponse(res)) return;
+      showLoader(false);
+      if (!res || !res.success) return showMessage(res && res.message || 'تعذر الفحص.', 'خطأ', '⚠️');
+      document.getElementById('preflightResult').classList.remove('hidden');
+      document.getElementById('preflightStatus').textContent = res.ready ? '✅ جاهز للاعتماد' : '⚠️ توجد نواقص أو تضاربات';
+      document.getElementById('preflightSummary').textContent = 'عدد الطلاب: ' + res.studentCount + ' | عدد الملاحظات: ' + res.issues.length;
+      document.getElementById('preflightRows').innerHTML = res.issues.map(function(item) {
+        return '<tr>' + [item.level, item.gender, item.group, item.type, item.studentId, item.studentName, item.detail].map(function(value) { return '<td>' + escapeHtml(value) + '</td>'; }).join('') + '</tr>';
+      }).join('');
+    }).getPreflightAudit(document.getElementById('repLevel').value, state.authToken);
+  }
+
+  function quickReport(repType, mode) {
+    document.getElementById('repType').value = repType;
+    document.getElementById('repGender').value = 'ALL';
+    document.getElementById('repGroup').value = 'ALL';
+    document.getElementById('repCourse').value = 'ALL';
+    runCustomReport(mode);
+  }
+
+  function runCustomReport(actionMode) {
+    var options = {
+      reportType: document.getElementById('repType').value,
+      genderFilter: document.getElementById('repGender').value,
+      groupFilter: document.getElementById('repGroup').value,
+      courseFilter: document.getElementById('repCourse').value
+    };
+    showLoader(true);
+    var runner = google.script.run.withFailureHandler(handleServerFailure).withSuccessHandler(function(res) {
+      if (handleSessionResponse(res)) return;
+      showLoader(false);
+      if (!res || !res.success) return showMessage(res && res.message || 'تعذر تجهيز التقرير.', 'خطأ', '❌');
+
+      if (actionMode === 'CSV') {
+        downloadCsvRows(res.rows, res.fileName);
+      } else {
+        document.getElementById('noticesPrintCard').classList.add('hidden');
+        var card = document.getElementById('printReportCard');
+        card.classList.remove('hidden');
+        document.getElementById('printCustomContent').innerHTML = '';
+        document.getElementById('reportHeaderPrint').innerText = res.title + ' | ' + state.settings.blockName;
+        var tbl = document.getElementById('reportTable');
+        var headHtml = '<thead><tr>';
+        for (var h = 0; h < res.rows[0].length; h++) headHtml += '<th>' + escapeHtml(res.rows[0][h]) + '</th>';
+        headHtml += '</tr></thead>';
+
+        var bodyHtml = '<tbody>';
+        for (var r = 1; r < res.rows.length; r++) {
+          bodyHtml += '<tr>';
+          for (var c = 0; c < res.rows[r].length; c++) {
+            var cellVal = String(res.rows[r][c]);
+            var style = '';
+            if (cellVal.indexOf('✗ غائب') !== -1 || cellVal.indexOf('محروم') !== -1) style = 'color:#dc2626; font-weight:bold;';
+            else if (cellVal.indexOf('✓ حاضر') !== -1) style = 'color:#16a34a; font-weight:bold;';
+            bodyHtml += '<td style="' + style + '">' + escapeHtml(cellVal) + '</td>';
+          }
+          bodyHtml += '</tr>';
+        }
+        bodyHtml += '</tbody>';
+        tbl.innerHTML = headHtml + bodyHtml;
+        setOfficialPrintFooter();
+        card.scrollIntoView({ behavior: 'smooth' });
+      }
+    });
+    if (options.reportType === 'FINAL_APPROVAL') runner.getFinalApprovalReport(document.getElementById('repLevel').value, options.genderFilter, state.authToken);
+    else runner.generateCustomControlReport(options, state.authToken);
+  }
+
+  function downloadExcelTemplate(type) {
+    if (type === 'DEMOS') {
+      var rows1 = [
+        ['اسم المعيد', 'رمز المقرر', 'النوع', 'المجموعات', 'رقم الجوال', 'الرمز السري PIN'],
+        ['د. أحمد محمد', 'ANAT', 'طلاب', '1,2,3,4', '967770000000', ''],
+        ['د. سارة علي', 'PATH', 'طالبات', '1,2,3,4,5,6,7,8', '967771111111', '']
+      ];
+      downloadCsvRows(rows1, 'قالب_استيراد_تكاليف_المعيدين.csv');
+    } else {
+      var lvl = state.settings ? state.settings.levelName : 'المستوى الثاني';
+      var rows2 = [
+        ['الرقم الأكاديمي', 'الاسم الكامل', 'النوع', 'رقم المجموعة', 'المستوى'],
+        ['260610001', 'أحمد محمد علي', 'طلاب', '1', lvl],
+        ['260610002', 'فاطمة صالح حسن', 'طالبات', '1', lvl]
+      ];
+      downloadCsvRows(rows2, 'قالب_استيراد_كشف_الطلاب.csv');
+    }
+  }
+
+  function findDemoPhoneByName(name) {
+    for (var i = 0; i < state.demonstrators.length; i++) {
+      if (state.demonstrators[i].name === name) return String(state.demonstrators[i].phone || '').replace(/[^0-9]/g, '');
+    }
+    return '';
+  }
+
+  function renderTrackingTable() {
+    calcOverallCompletionPct();
+    var cFilter = document.getElementById('filterTrackCourse').value;
+    var sFilter = document.getElementById('filterTrackStatus').value;
+    var tbody = document.getElementById('trackingBody');
+    var list = [];
+    for (var i = 0; i < state.trackingList.length; i++) {
+      var item = state.trackingList[i];
+      if (cFilter !== 'ALL' && item.courseCode !== cFilter) continue;
+      if (sFilter === 'INCOMPLETE' && item.isComplete) continue;
+      if (sFilter === 'NO_PART' && item.isPartDone) continue;
+      list.push(item);
+    }
+    if (list.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="8">جميع المجموعات المطابقة للفلتر مكتملة الرصد ✅</td></tr>';
+      return;
+    }
+    var html = '';
+    for (var j = 0; j < list.length; j++) {
+      var t = list[j];
+      var mColor = t.missingLabs.indexOf('مكتمل') !== -1 ? '#15803d' : '#b91c1c';
+      var phone = findDemoPhoneByName(t.demoName);
+      var remindBtn = '-';
+      if (!t.isComplete && phone) {
+        var remMsg = encodeURIComponent(
+          'تذكير من كنترول المعامل (' + state.settings.blockName + '):\n' +
+          'مرحباً ' + t.demoName + '، يرجى استكمال رصد مقرر (' + t.courseCode + ') لـ (' + t.genderGroup + ').\n' +
+          '• المعامل المتبقية: ' + t.missingLabs + '\n' +
+          '• حالة المشاركة: ' + t.partStatus + '\n' +
+          'رابط النظام: ' + SITE_PORTAL_URL
+        );
+        remindBtn = '<a href="https://wa.me/' + phone + '?text=' + remMsg + '" target="_blank" class="btn btn-gold btn-sm" style="text-decoration:none;">📲 تذكير</a>';
+      }
+      html += '<tr style="' + (t.isComplete ? 'background:#f0fdf4;' : '') + '">' +
+        '<td><strong>' + escapeHtml(t.demoName) + '</strong></td>' +
+        '<td>' + escapeHtml(t.courseCode) + '</td>' +
+        '<td>' + escapeHtml(t.genderGroup) + '</td>' +
+        '<td><span class="badge ' + (t.isComplete ? 'badge-sub' : 'badge-draft') + '">' + escapeHtml(t.progressText) + '</span></td>' +
+        '<td style="color:#92400e; font-weight:bold;">' + escapeHtml(t.draftLabs) + '</td>' +
+        '<td style="color:' + mColor + '; font-weight:bold;">' + escapeHtml(t.missingLabs) + '</td>' +
+        '<td><span class="badge ' + (t.isPartDone ? 'badge-sub' : 'badge-stop') + '">' + escapeHtml(t.partStatus) + '</span></td>' +
+        '<td>' + remindBtn + '</td>' +
+      '</tr>';
+    }
+    tbody.innerHTML = html;
+  }
+
+  function reloadTracking() {
+    showLoader(true);
+    google.script.run.withFailureHandler(handleServerFailure).withSuccessHandler(function(res) {
+        if (handleSessionResponse(res)) return;
+      showLoader(false);
+      if (res.success) {
+        state.trackingList = res.trackingList;
+        renderTrackingTable();
+        updateStatsBoxes(res.summaryStats);
+      }
+    }).refreshTrackingData(state.authToken);
+  }
+
+  function handleReopenLab() {
+    var cCode = document.getElementById('reopenCourse').value;
+    var gnd = document.getElementById('reopenGender').value;
+    var grp = document.getElementById('reopenGroup').value;
+    var labNo = document.getElementById('reopenLabNo').value;
+
+    showConfirm('هل تريد إعادة فتح (المعمل رقم ' + labNo + ') في مقرر (' + cCode + ') لـ (' + gnd + ' - المجموعة ' + grp + ') وإرجاعه كمسودة للمعيد؟', function() {
+      showLoader(true);
+      google.script.run.withFailureHandler(handleServerFailure).withSuccessHandler(function(res) {
+        if (handleSessionResponse(res)) return;
+        showLoader(false);
+        showMessage(res.message, res.success ? 'تم فك القفل' : 'تنبيه', res.success ? '🔓' : '⚠️');
+        if (res.success) {
+          state.trackingList = res.trackingList;
+          renderTrackingTable();
+          updateStatsBoxes(res.summaryStats);
+        }
+      }).reopenSubmittedLab(cCode, labNo, gnd, grp, document.getElementById('reopenLevel').value, state.authToken);
+    }, 'تأكيد فك قفل المعمل');
+  }
+
+  function handleReopenPart() {
+    var cCode = document.getElementById('reopenCourse').value;
+    var gnd = document.getElementById('reopenGender').value;
+    var grp = document.getElementById('reopenGroup').value;
+
+    showConfirm('هل تريد إعادة فتح رصد درجات المشاركة لمقرر (' + cCode + ') لـ (' + gnd + ' - المجموعة ' + grp + ') ليتمكن المعيد من تعديلها؟', function() {
+      showLoader(true);
+      google.script.run.withFailureHandler(handleServerFailure).withSuccessHandler(function(res) {
+        if (handleSessionResponse(res)) return;
+        showLoader(false);
+        showMessage(res.message, res.success ? 'تم فتح المشاركة' : 'تنبيه', res.success ? '🔓' : '⚠️');
+        if (res.success) {
+          state.trackingList = res.trackingList;
+          renderTrackingTable();
+        }
+      }).reopenSubmittedParticipation(cCode, gnd, grp, document.getElementById('reopenLevel').value, state.authToken);
+    }, 'تأكيد فتح درجات المشاركة');
+  }
+
+  function openAddDemoModal() {
+    document.getElementById('editDemoId').value = '';
+    document.getElementById('newDemoName').value = '';
+    document.getElementById('newDemoGroups').value = '1,2,3,4,5,6,7,8';
+    document.getElementById('newDemoPhone').value = '';
+    document.getElementById('newDemoPin').value = '';
+    document.getElementById('demoModalTitle').innerText = '➕ إضافة وتكليف معيد جديد';
+    document.getElementById('demoFormModal').classList.remove('hidden');
+  }
+
+  function editDemonstrator(idx) {
+    var d = state.demonstrators[idx];
+    document.getElementById('editDemoId').value = d.id;
+    document.getElementById('newDemoName').value = d.name;
+    document.getElementById('newDemoCourse').value = d.courseCode;
+    document.getElementById('newDemoGender').value = d.gender;
+    document.getElementById('newDemoGroups').value = d.groups;
+    document.getElementById('newDemoPhone').value = d.phone;
+    document.getElementById('newDemoPin').value = d.pin;
+    document.getElementById('demoModalTitle').innerText = '✏️ تعديل تكليف: ' + d.name;
+    document.getElementById('demoFormModal').classList.remove('hidden');
+  }
+
+  function closeDemoModal() {
+    document.getElementById('demoFormModal').classList.add('hidden');
+  }
+
+  function saveDemonstrator() {
+    var obj = {
+      id: document.getElementById('editDemoId').value.trim(),
+      name: document.getElementById('newDemoName').value.trim(),
+      courseCode: document.getElementById('newDemoCourse').value,
+      levelName: document.getElementById('cfgLevel').value,
+      gender: document.getElementById('newDemoGender').value,
+      groups: document.getElementById('newDemoGroups').value.trim(),
+      phone: document.getElementById('newDemoPhone').value.trim(),
+      pin: document.getElementById('newDemoPin').value.trim()
+    };
+    if (!obj.name || !obj.groups) return showMessage('يرجى إدخال اسم المعيد وأرقام المجموعات', 'تنبيه', '⚠️');
+    closeDemoModal();
+    showLoader(true);
+    google.script.run.withFailureHandler(handleServerFailure).withSuccessHandler(function(res) {
+        if (handleSessionResponse(res)) return;
+      showLoader(false);
+      showMessage(res.message, res.success ? 'تم الحفظ' : 'خطأ', res.success ? '✅' : '❌');
+      if (res.success) {
+        state.demonstrators = res.demonstrators;
+        state.trackingList = res.trackingList || state.trackingList;
+        renderDemosTable();
+        renderTrackingTable();
+      }
+    }).addOrUpdateDemonstrator(obj, state.authToken);
+  }
+
+  function renderDemosTable() {
+    var tbody = document.getElementById('demosBody');
+    var html = '';
+    var isViewOnly = (state.subRole === 'ASSISTANT_VIEW');
+    for (var idx = 0; idx < state.demonstrators.length; idx++) {
+      var d = state.demonstrators[idx];
+      var isActive = (d.status === 'نشط');
+      var msg = encodeURIComponent(
+        'السلام عليكم ' + d.name + '،\n' +
+        'نرفق لكم الرابط المحدّث لمنظومة كنترول المعامل لمقرر (' + d.courseCode + ') في ' + state.settings.blockName + ':\n\n' +
+        '🌐 رابط البوابة:\n' + SITE_PORTAL_URL + '\n\n' +
+        '🔗 الرابط المباشر للتطبيق:\n' + DIRECT_APP_URL + '\n\n' +
+        '📌 ملاحظة للفتح من الجوال:\n' +
+        '• إذا ظهر خطأ Google Drive في Chrome، انسخ الرابط المباشر وافتحه في Edge أو Safari أو التصفح المتخفي (Incognito).\n' +
+        '• يُفضّل اختيار «إضافة إلى الشاشة الرئيسية» ليسهل الدخول في كل معمل.\n\n' +
+        '🔐 رمز الدخول السري (PIN): ' + d.pin
+      );
+      var waLink = 'https://wa.me/' + String(d.phone || '').replace(/[^0-9]/g, '') + '?text=' + msg;
+      html += '<tr style="' + (isActive ? '' : 'opacity:0.65; background:#fef2f2;') + '">' +
+        '<td><strong>' + escapeHtml(d.name) + '</strong></td>' +
+        '<td>' + escapeHtml(d.courseCode) + '</td>' +
+        '<td>' + escapeHtml(d.gender) + '</td>' +
+        '<td>' + escapeHtml(d.groups) + '</td>' +
+        '<td><span class="badge badge-draft" style="font-size:0.9rem;">' + escapeHtml(d.pin) + '</span></td>' +
+        '<td><span class="badge ' + (isActive ? 'badge-sub' : 'badge-stop') + '">' + escapeHtml(d.status) + '</span></td>' +
+        '<td style="display:flex; gap:4px; justify-content:center; flex-wrap:wrap;">' +
+          (isViewOnly ? '' : '<button type="button" class="btn btn-primary btn-sm" onclick="editDemonstrator(' + idx + ')">✏️ تعديل</button>') +
+          (isViewOnly ? '' : '<button type="button" class="btn ' + (isActive ? 'btn-red' : 'btn-green') + ' btn-sm" onclick="toggleDemoStatus(state.demonstrators[' + idx + '].id)">' + (isActive ? '⏸️ إيقاف' : '▶️ تفعيل') + '</button>') +
+          '<a href="' + waLink + '" target="_blank" class="btn btn-green btn-sm" style="text-decoration:none;">📲 واتساب</a>' +
+        '</td>' +
+      '</tr>';
+    }
+    tbody.innerHTML = html;
+  }
+
+  function toggleDemoStatus(demoId) {
+    showLoader(true);
+    google.script.run.withFailureHandler(handleServerFailure).withSuccessHandler(function(res) {
+        if (handleSessionResponse(res)) return;
+      showLoader(false);
+      showMessage(res.message, 'تحديث الحالة', '🔄');
+      if (res.success) {
+        state.demonstrators = res.demonstrators;
+        state.trackingList = res.trackingList || state.trackingList;
+        renderDemosTable();
+        renderTrackingTable();
+      }
+    }).toggleDemonstratorStatus(demoId, state.authToken);
+  }
+
+  function loadOspeStudents() {
+    var gender = document.getElementById('ospeGender').value;
+    var grp = document.getElementById('ospeGroup').value;
+    showLoader(true);
+    google.script.run.withFailureHandler(handleServerFailure).withSuccessHandler(function(res) {
+        if (handleSessionResponse(res)) return;
+      showLoader(false);
+      if (!res.success) return showMessage(res.message, 'خطأ', '❌');
+      state.ospeStudents = res.students;
+      document.getElementById('ospeMaxHdr').innerText = res.ospeMax;
+      document.getElementById('ospeContainer').classList.remove('hidden');
+      document.getElementById('btnSaveOspe').classList.remove('hidden');
+
+      var tbody = document.getElementById('ospeBody');
+      var html = '';
+      for (var idx = 0; idx < res.students.length; idx++) {
+        var st = res.students[idx];
+        html += '<tr>' +
+          '<td>' + (idx + 1) + '</td>' +
+          '<td>' + escapeHtml(st.id) + '</td>' +
+          '<td style="text-align:right; font-weight:bold;">' + escapeHtml(st.name) + '</td>' +
+          '<td><input type="number" step="0.25" min="0" value="' + escapeHtml(st.ospe1) + '" oninput="calcOspeRow(' + idx + ', \'ospe1\', this.value)" style="width:90px; text-align:center;"></td>' +
+          '<td><input type="number" step="0.25" min="0" value="' + escapeHtml(st.ospe2) + '" oninput="calcOspeRow(' + idx + ', \'ospe2\', this.value)" style="width:90px; text-align:center;"></td>' +
+          '<td><input type="number" step="0.25" min="0" id="ospeTot_' + idx + '" value="' + escapeHtml(st.totalOspe) + '" oninput="state.ospeStudents[' + idx + '].totalOspe=this.value" style="width:100px; text-align:center; font-weight:bold; background:#f8fafc;"></td>' +
+        '</tr>';
+      }
+      tbody.innerHTML = html;
+    }).getOspeGroupStudents(gender, grp, state.authToken);
+  }
+
+  function calcOspeRow(idx, field, val) {
+    state.ospeStudents[idx][field] = val;
+    var s1 = Number(state.ospeStudents[idx].ospe1 || 0);
+    var s2 = Number(state.ospeStudents[idx].ospe2 || 0);
+    var tot = Math.round((s1 + s2) * 100) / 100;
+    state.ospeStudents[idx].totalOspe = tot;
+    document.getElementById('ospeTot_' + idx).value = tot;
+  }
+
+  function saveOspeScores() {
+    var ospeMax = Number(document.getElementById('cfgOspeMax').value) || 20;
+    showLoader(true);
+    google.script.run.withFailureHandler(handleServerFailure).withSuccessHandler(function(res) {
+        if (handleSessionResponse(res)) return;
+      showLoader(false);
+      showMessage(res.message, res.success ? 'تم حفظ الأوسبي' : 'تنبيه', res.success ? '✅' : '⚠️');
+    }).saveOspeGroupScores(state.ospeStudents, ospeMax, state.authToken);
+  }
+
+  function renderCoursesTable() {
+    var tbody = document.getElementById('coursesBody');
+    var html = '';
+    var courseOpts = '';
+    for (var idx = 0; idx < state.courses.length; idx++) {
+      var c = state.courses[idx];
+      html += '<tr>' +
+        '<td><input type="text" value="' + escapeHtml(c.code) + '" onchange="state.courses[' + idx + '].code=this.value"></td>' +
+        '<td><input type="text" value="' + escapeHtml(c.name) + '" onchange="state.courses[' + idx + '].name=this.value"></td>' +
+        '<td><input type="number" min="1" value="' + escapeHtml(c.labsCount) + '" oninput="state.courses[' + idx + '].labsCount=Number(this.value); recalcCoursesTable()"></td>' +
+        '<td><input type="number" min="0" step="0.5" value="' + escapeHtml(c.maxScore) + '" oninput="state.courses[' + idx + '].maxScore=Number(this.value); recalcCoursesTable()"></td>' +
+        '<td><button type="button" class="btn btn-red btn-sm" onclick="state.courses.splice(' + idx + ',1); renderCoursesTable()">✖</button></td>' +
+      '</tr>';
+      courseOpts += '<option value="' + escapeHtml(c.code) + '">' + escapeHtml(c.name) + ' (' + escapeHtml(c.code) + ')</option>';
+    }
+    tbody.innerHTML = html;
+    recalcCoursesTable();
+
+    document.getElementById('newDemoCourse').innerHTML = courseOpts;
+    document.getElementById('reopenCourse').innerHTML = courseOpts;
+    document.getElementById('repCourse').innerHTML = '<option value="ALL">جميع مقررات البلوك</option>' + courseOpts;
+    document.getElementById('filterTrackCourse').innerHTML = '<option value="ALL">كل المقررات</option>' + courseOpts;
+    var pCourse = document.getElementById('paperCourse');
+    if (pCourse) {
+      pCourse.innerHTML = courseOpts;
+      onPaperCourseChange();
+    }
+    var pLvl = document.getElementById('paperLevel');
+    if (pLvl) {
+      var pLvlHtml = '<option value="ALL">الكل (جميع المستويات)</option>';
+      for (var lv = 0; lv < state.levelsList.length; lv++) {
+        pLvlHtml += '<option value="' + escapeHtml(state.levelsList[lv]) + '">' + escapeHtml(state.levelsList[lv]) + '</option>';
+      }
+      pLvl.innerHTML = pLvlHtml;
+    }
+  }
+
+  function addCourseRow() {
+    state.courses.push({ code: 'NEW', name: 'مقرر جديد', labsCount: 2, maxScore: 5 });
+    renderCoursesTable();
+  }
+
+  function recalcCoursesTable() {
+    var totLabs = 0, totScores = 0;
+    for (var i = 0; i < state.courses.length; i++) {
+      totLabs += Number(state.courses[i].labsCount) || 0;
+      totScores += Number(state.courses[i].maxScore) || 0;
+    }
+    document.getElementById('totLabsCell').innerText = totLabs;
+    document.getElementById('totScoreCell').innerText = totScores;
+    document.getElementById('cfgPracMax').value = totScores;
+  }
+
+  function saveControlConfig() {
+    var settingsObj = {
+      levelName: document.getElementById('cfgLevel').value,
+      blockName: document.getElementById('cfgBlock').value,
+      attendanceMax: document.getElementById('cfgAttMax').value,
+      practicalMax: document.getElementById('cfgPracMax').value,
+      ospeMax: document.getElementById('cfgOspeMax').value,
+      warn1Pct: document.getElementById('cfgWarn1').value,
+      warn2Pct: document.getElementById('cfgWarn2').value,
+      warnFinalPct: document.getElementById('cfgWarnFinal').value,
+      barredPct: document.getElementById('cfgBarred').value
+    };
+    showLoader(true);
+    google.script.run.withFailureHandler(handleServerFailure).withSuccessHandler(function(res) {
+        if (handleSessionResponse(res)) return;
+      showLoader(false);
+      showMessage(res.message, res.success ? 'تم الحفظ' : 'خطأ', res.success ? '✅' : '❌');
+      if (res.success) {
+        state.settings = res.settings;
+        state.courses = res.courses;
+        state.trackingList = res.trackingList || [];
+        updateStatsBoxes(res.summaryStats);
+        renderCoursesTable();
+        renderTrackingTable();
+      }
+    }).saveBlockSettingsAndCourses(settingsObj, state.courses, state.authToken);
+  }
+
+  function savePinsConfig() {
+    var p1 = document.getElementById('secAdminPin').value.trim();
+    var p2 = document.getElementById('secAssEditPin').value.trim();
+    var p3 = document.getElementById('secAssViewPin').value.trim();
+    if (!p1) return showMessage('يرجى تحديد رمز المدير العام!', 'تنبيه', '⚠️');
+    showLoader(true);
+    google.script.run.withFailureHandler(handleServerFailure).withSuccessHandler(function(res) {
+        if (handleSessionResponse(res)) return;
+      showLoader(false);
+      showMessage(res.message, res.success ? 'تم التحديث' : 'خطأ', res.success ? '🔐' : '❌');
+      if (res.success) state.settings = res.settings;
+    }).saveSecurityPins(p1, p2, p3, state.authToken);
+  }
+
+  function handleResetNewBlock() {
+    showConfirm('تنبيه هام جداً: سيتم مسح كافة سجلات الحضور والمشاركة ودرجات الأوسبي الحالية لبدء بلوك جديد (مع الاحتفاظ بأسماء ومجموعات الطلاب). هل أنت متأكد تماماً؟', function() {
+      showLoader(true);
+      google.script.run.withFailureHandler(handleServerFailure).withSuccessHandler(function(res) {
+        if (handleSessionResponse(res)) return;
+        showLoader(false);
+        showMessage(res.message, res.success ? 'تم التصفير' : 'خطأ', res.success ? '🔄' : '❌');
+        if (res.success) {
+          state.trackingList = res.trackingList;
+          renderTrackingTable();
+          updateStatsBoxes(res.summaryStats);
+        }
+      }).resetRecordsForNewBlock(state.authToken);
+    }, 'تأكيد تصفير السجلات لبلوك جديد');
+  }
+
+  function parseCsvText(text) {
+    var lines = text.split(/\r?\n/);
+    var rows = [];
+    for (var i = 0; i < lines.length; i++) {
+      var line = lines[i].trim();
+      if (!line) continue;
+      var cols = line.split(/,|;|\t/).map(function(c) { return c.replace(/^"|"$/g, '').trim(); });
+      rows.push(cols);
+    }
+    return rows;
+  }
+
+  function importCsvFile(targetType, replaceAll) {
+    var fileInput = document.getElementById(targetType === 'STUDENTS' ? 'fileStudents' : 'fileDemos');
+    if (!fileInput.files || !fileInput.files[0]) return showMessage('يرجى اختيار ملف CSV أولاً! (يمكنك تحميل القالب الجاهز وتعبئته)', 'تنبيه', '📂');
+
+    var runImport = function() {
+      var reader = new FileReader();
+      reader.onload = function(e) {
+        var rows = parseCsvText(e.target.result);
+        showLoader(true);
+        if (targetType === 'STUDENTS') {
+          google.script.run.withFailureHandler(handleServerFailure).withSuccessHandler(function(res) {
+        if (handleSessionResponse(res)) return;
+            showLoader(false);
+            showMessage(res.message, 'استيراد الطلاب', '✅');
+            if (res.success) updateStatsBoxes(res.summaryStats);
+          }).bulkImportStudents(rows, replaceAll, state.authToken);
+        } else {
+          google.script.run.withFailureHandler(handleServerFailure).withSuccessHandler(function(res) {
+        if (handleSessionResponse(res)) return;
+            showLoader(false);
+            showMessage(res.message, 'استيراد المعيدين', '✅');
+            if (res.success) {
+              state.demonstrators = res.demonstrators;
+              state.trackingList = res.trackingList || state.trackingList;
+              renderDemosTable();
+              renderTrackingTable();
+            }
+          }).bulkImportDemonstrators(rows, state.authToken);
+        }
+      };
+      reader.readAsText(fileInput.files[0], 'UTF-8');
+    };
+
+    if (replaceAll) {
+      showConfirm('تنبيه: سيتم مسح كشف الطلاب الحالي واستبداله بالملف الجديد. هل تريد المتابعة؟', runImport, 'تأكيد استبدال الكشف');
+    } else {
+      runImport();
+    }
+  }
+
+  function copyStudentPortalLink() {
+    var box = document.getElementById('studentPortalLinkBox');
+    if (!box) return;
+    box.select();
+    box.setSelectionRange(0, 99999);
+    try { document.execCommand('copy'); } catch (e) {}
+    showMessage('تم نسخ رابط بوابة استعلام الطلاب المستقلة بنجاح!', 'تم النسخ', '📋');
+  }
+
+  function handleArchiveBlock() {
+    showConfirm('هل تريد حفظ نسخة أرشيف مستقلة من ملف البلوك الحالي في Google Drive؟', function() {
+      showLoader(true);
+      google.script.run.withFailureHandler(handleServerFailure).withSuccessHandler(function(res) {
+        if (handleSessionResponse(res)) return;
+        showLoader(false);
+        showMessage(res.message, res.success ? 'تمت الأرشفة' : 'خطأ', res.success ? '📦' : '❌');
+      }).archiveCurrentBlockToDrive(state.authToken);
+    }, 'تأكيد أرشفة البلوك');
+  }
+
+  function loadAuditLogsTable() {
+    showLoader(true);
+    google.script.run.withFailureHandler(handleServerFailure).withSuccessHandler(function(res) {
+        if (handleSessionResponse(res)) return;
+      showLoader(false);
+      if (!res.success) return showMessage(res.message, 'خطأ', '❌');
+      document.getElementById('auditLogsWrap').classList.remove('hidden');
+      var tbody = document.getElementById('auditLogsBody');
+      if (!res.logs || res.logs.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="4">لا توجد حركات مسجلة في سجل الرقابة بعد.</td></tr>';
+        return;
+      }
+      var html = '';
+      for (var i = 0; i < res.logs.length; i++) {
+        var l = res.logs[i];
+        html += '<tr><td>' + escapeHtml(l.time) + '</td><td>' + escapeHtml(l.role) + '</td><td><strong>' + escapeHtml(l.action) + '</strong></td><td style="text-align:right;">' + escapeHtml(l.details) + '</td></tr>';
+      }
+      tbody.innerHTML = html;
+    }).getAuditLogsList(state.authToken);
+  }
+
+  // ==================== دوال طباعة كشوفات التحضير الورقية (نموذج التيمب A4) ====================
+  function onPaperCourseChange() {
+    var cCode = document.getElementById('paperCourse').value;
+    var demoSel = document.getElementById('paperDemo');
+    var html = '<option value="">-- بدون تحديد معيد --</option>';
+    for (var i = 0; i < state.demonstrators.length; i++) {
+      var d = state.demonstrators[i];
+      if (d.courseCode === cCode && d.status !== 'موقوف') {
+        html += '<option value="' + i + '">' + escapeHtml(d.name) + ' (' + escapeHtml(d.gender) + ' | م: ' + escapeHtml(d.groups) + ')</option>';
+      }
+    }
+    demoSel.innerHTML = html;
+    onPaperDemoChange();
+  }
+
+  function onPaperDemoChange() {
+    var idxStr = document.getElementById('paperDemo').value;
+    if (idxStr === '') return;
+    var d = state.demonstrators[Number(idxStr)];
+    if (!d) return;
+    if (d.gender === 'طالبات' || d.gender === 'طلاب') {
+      document.getElementById('paperGender').value = d.gender;
+    }
+  }
+
+  function buildPaperSheetsHtml(res) {
+    var html = '';
+    for (var s = 0; s < res.sheets.length; s++) {
+      var sh = res.sheets[s];
+      var labHdrs = '';
+      for (var l = 1; l <= sh.labsCount; l++) {
+        labHdrs += '<th style="width:46px;">المعمل ' + l + '</th>';
+      }
+      var rowsHtml = '';
+      for (var r = 0; r < sh.students.length; r++) {
+        var st = sh.students[r];
+        var labTds = '';
+        for (var lc = 0; lc < sh.labsCount; lc++) {
+          var val = st.labs[lc] || '';
+          var cStyle = val === '✓' ? 'color:#16a34a; font-weight:bold;' : (val === '✗' ? 'color:#dc2626; font-weight:bold;' : '');
+          labTds += '<td style="' + cStyle + '">' + escapeHtml(val) + '</td>';
+        }
+        rowsHtml += '<tr>' +
+          '<td>' + (r + 1) + '</td>' +
+          '<td>' + escapeHtml(st.id) + '</td>' +
+          '<td class="st-name-col">' + escapeHtml(st.name) + '</td>' +
+          labTds +
+          '<td>' + escapeHtml(st.partScore !== '' ? st.partScore : '') + '</td>' +
+        '</tr>';
+      }
+
+      html += '<div class="paper-sheet-page">' +
+        '<div style="text-align:center; margin-bottom:8px;">' +
+          '<div style="font-weight:bold; font-size:1rem;">جامعة صنعاء - كلية الطب والعلوم الصحية - ' + escapeHtml(res.blockName) + '</div>' +
+          '<div style="font-size:0.86rem; color:#334155;">كشف التحضير والمشاركة الورقي للمعامل العملية</div>' +
+        '</div>' +
+        '<table class="paper-meta-table">' +
+          '<tr>' +
+            '<th>المعمل / القسم</th><td>' + escapeHtml(sh.courseName) + '</td>' +
+            '<th>النوع</th><td>' + escapeHtml(sh.gender) + '</td>' +
+            '<th>المستوى</th><td>' + escapeHtml(sh.levelLabel) + '</td>' +
+          '</tr>' +
+          '<tr>' +
+            '<th>اسم المعيد</th><td>' + escapeHtml(sh.demoName) + '</td>' +
+            '<th>المجموعة</th><td>المجموعة ' + escapeHtml(sh.groupNo) + '</td>' +
+            '<th>العدد</th><td>' + escapeHtml(sh.studentsCount) + '</td>' +
+          '</tr>' +
+        '</table>' +
+        '<table class="paper-roster-table">' +
+          '<thead><tr>' +
+            '<th style="width:32px;">م</th>' +
+            '<th style="width:105px;">الرقم الأكاديمي</th>' +
+            '<th>اسم الطالب</th>' +
+            labHdrs +
+            '<th style="width:68px;">المشاركة (' + escapeHtml(sh.maxScore) + ')</th>' +
+          '</tr></thead>' +
+          '<tbody>' + rowsHtml + '</tbody>' +
+        '</table>' +
+        '<div class="print-signatures" style="margin-top:14px;">' +
+          '<div><strong>توقيع المعيد/ة:</strong> ........................</div>' +
+          '<div><strong>منسق المقرر / الكنترول:</strong> ........................</div>' +
+          '<div><strong>التاريخ:</strong> ' + new Date().toLocaleDateString('ar-YE') + '</div>' +
+        '</div>' +
+      '</div>';
+    }
+    return html;
+  }
+
+  function printControlPaperSheet(includeRecorded) {
+    document.getElementById('noticesPrintCard').classList.add('hidden');
+    var cCode = document.getElementById('paperCourse').value;
+    var demoIdxStr = document.getElementById('paperDemo').value;
+    var demoObj = demoIdxStr !== '' ? state.demonstrators[Number(demoIdxStr)] : null;
+    var grpVal = document.getElementById('paperGroup').value;
+
+    if (grpVal === 'ALL_ASSIGNED' && !demoObj) {
+      return showMessage('يرجى اختيار اسم المعيد أولاً لطباعة جميع مجموعاته المكلف بها، أو اختر رقم مجموعة محددة.', 'تنبيه', '⚠️');
+    }
+
+    var options = {
+      courseCode: cCode,
+      demoName: demoObj ? demoObj.name : '',
+      levelFilter: document.getElementById('paperLevel').value,
+      gender: document.getElementById('paperGender').value,
+      groupNo: grpVal,
+      groupsList: demoObj ? demoObj.groups : '',
+      includeRecorded: includeRecorded
+    };
+
+    showLoader(true);
+    google.script.run.withFailureHandler(handleServerFailure).withSuccessHandler(function(res) {
+        if (handleSessionResponse(res)) return;
+      showLoader(false);
+      if (!res || !res.success) return showMessage(res ? res.message : 'تعذر تجهيز الكشف الورقي', 'تنبيه', '⚠️');
+      var card = document.getElementById('printReportCard');
+      card.classList.remove('hidden');
+      document.getElementById('reportHeaderPrint').innerText = 'كشف التحضير الورقي للمعيدين (A4) - عدد الكشوف: ' + res.sheets.length;
+      document.getElementById('reportTable').innerHTML = '';
+      document.getElementById('printFooterSignatures').innerHTML = '';
+      document.getElementById('printCustomContent').innerHTML = buildPaperSheetsHtml(res);
+      card.scrollIntoView({ behavior: 'smooth' });
+    }).getPrintablePaperRoster(options, state.authToken);
+  }
+
+  function printDemoPaperSheet(allAssignedGroups, includeRecorded) {
+    var d = state.demo;
+    var options = {
+      courseCode: d.courseCode,
+      demoName: d.name,
+      levelFilter: document.getElementById('selDemoLevel').value,
+      gender: document.getElementById('selGender').value,
+      groupNo: allAssignedGroups ? 'ALL_ASSIGNED' : document.getElementById('selGroup').value,
+      groupsList: d.groups.join(','),
+      includeRecorded: includeRecorded
+    };
+
+    showLoader(true);
+    google.script.run.withFailureHandler(handleServerFailure).withSuccessHandler(function(res) {
+        if (handleSessionResponse(res)) return;
+      showLoader(false);
+      if (!res || !res.success) return showMessage(res ? res.message : 'تعذر تجهيز الكشف الورقي', 'تنبيه', '⚠️');
+      var card = document.getElementById('demoPrintCard');
+      card.classList.remove('hidden');
+      document.getElementById('demoPrintContent').innerHTML = buildPaperSheetsHtml(res);
+      card.scrollIntoView({ behavior: 'smooth' });
+    }).getPrintablePaperRoster(options, state.authToken);
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+{
+  "name": "منظومة كنترول المعامل - كلية الطب",
+  "short_name": "كنترول المعامل",
+  "display": "standalone",
+  "dir": "rtl",
+  "lang": "ar",
+  "start_url": "./",
+  "background_color": "#f1f5f9",
+  "theme_color": "#0f172a"
+}
