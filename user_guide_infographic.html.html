@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>الدليل الإرشادي الشامل | منظومة كنترول المعامل السحابية - جامعة صنعاء</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: '#0F294A',
+            navyLight: '#1B3D68',
+            tealMed: '#0D9488',
+            tealLight: '#CCFBF1',
+            goldAccent: '#D97706',
+            goldLight: '#FEF3C7',
+            iceBg: '#F1F5F9',
+          },
+          fontFamily: {
+            cairo: ['Cairo', 'Tajawal', 'Segoe UI', 'Tahoma', 'sans-serif'],
+            tajawal: ['Tajawal', 'Cairo', 'Segoe UI', 'Tahoma', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Cairo', 'Tajawal', system-ui, -apple-system, sans-serif;
+      background-color: #F1F5F9;
+      color: #1E293B;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+
+    /* خطوط الربط البصرية للإنفوجرافيك */
+    .poster-pattern {
+      background-image: radial-gradient(#CBD5E1 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+
+    .hero-pattern {
+      background-color: #0F294A;
+      background-image: 
+        radial-gradient(circle at 15% 20%, rgba(13, 148, 136, 0.25) 0%, transparent 45%),
+        radial-gradient(circle at 85% 80%, rgba(217, 119, 6, 0.22) 0%, transparent 45%),
+        linear-gradient(135deg, #0F294A 0%, #163A66 60%, #0D3B56 100%);
+    }
+
+    .section-card {
+      transition: transform 0.25s ease, box-shadow 0.25s ease, opacity 0.25s ease;
+    }
+
+    .section-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 28px -6px rgba(15, 41, 74, 0.12);
+    }
+
+    .filter-dimmed {
+      opacity: 0.35;
+      filter: grayscale(0.45);
+    }
+
+    .filter-highlighted {
+      ring: 2px solid #0D9488;
+      box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.25), 0 14px 30px -8px rgba(15, 41, 74, 0.16);
+    }
+
+    /* تنسيقات الطباعة والحفظ كملف PDF */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 10mm;
+      }
+      body {
+        background-color: #FFFFFF !important;
+        padding: 0 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .poster-container {
+        max-width: 100% !important;
+        margin: 0 !important;
+        box-shadow: none !important;
+        border: none !important;
+      }
+      .section-card {
+        break-inside: avoid;
+        page-break-inside: avoid;
+        box-shadow: none !important;
+        border: 1px solid #CBD5E1 !important;
+        transform: none !important;
+        opacity: 1 !important;
+        filter: none !important;
+      }
+      .hero-pattern {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+    }
+  </style>
+</head>
+<body class="poster-pattern min-h-screen pb-12">
+
+  <!-- شريط الأدوات التفاعلي العلوي (يختفي تلقائياً عند الطباعة) -->
+  <div class="no-print sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- أزرار تصفية المسارات -->
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2" role="tablist" aria-label="تصفية دليل الاستخدام">
+        <span class="text-xs font-bold text-slate-500 ml-1 hidden sm:inline">تصفية العرض:</span>
+        <button onclick="filterGuide('all', this)" class="filter-btn active px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-navy text-white shadow-sm transition cursor-pointer">
+          عرض الدليل الشامل
+        </button>
+        <button onclick="filterGuide('demonstrator', this)" class="filter-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-teal-50 hover:text-tealMed transition cursor-pointer">
+          مسار المعيد والمشرف
+        </button>
+        <button onclick="filterGuide('admin', this)" class="filter-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-amber-50 hover:text-goldAccent transition cursor-pointer">
+          صلاحيات الكنترول
+        </button>
+        <button onclick="filterGuide('security', this)" class="filter-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-blue-50 hover:text-navy transition cursor-pointer">
+          الأمان والبنية السحابية
+        </button>
+      </div>
+
+      <!-- زر الطباعة / التصدير PDF -->
+      <div class="flex items-center gap-2">
+        <button onclick="copyAppLink()" id="copyBtn" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-navy hover:bg-slate-200 transition flex items-center gap-1.5 cursor-pointer" title="نسخ رابط المنظومة">
+          <svg class="w-4 h-4 text-tealMed" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+          <span id="copyText">نسخ الرابط</span>
+        </button>
+        <button onclick="window.print()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-gradient-to-l from-tealMed to-teal-700 text-white shadow-md hover:shadow-lg transition flex items-center gap-2 cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+          <span>طباعة الدليل / حفظ كـ PDF</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- الحاوية الرئيسية لبوستر الإنفوجرافيك -->
+  <main class="poster-container max-w-5xl mx-auto mt-6 px-3 sm:px-6">
+    <div class="bg-white rounded-3xl shadow-2xl border border-slate-200/80 overflow-hidden">
+
+      <!-- ==================== 1. الترويسة الرسمية والبانر الرئيسي (HERO BANNER) ==================== -->
+      <header class="hero-pattern text-white p-6 sm:p-10 relative overflow-hidden">
+        <!-- زخارف هندسية خلفية -->
+        <div class="absolute -left-16 -top-16 w-64 h-64 rounded-full border border-white/10 pointer-events-none"></div>
+        <div class="absolute -right-20 -bottom-24 w-80 h-80 rounded-full border border-teal-400/15 pointer-events-none"></div>
+
+        <div class="relative z-10 flex flex-col md:flex-row items-center justify-between gap-6">
+          <!-- الشعار الأكاديمي والطبي المخصص SVG -->
+          <div class="flex items-center gap-4">
+            <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-white/10 backdrop-blur-md border-2 border-amber-400/60 p-2.5 flex items-center justify-center shadow-xl shrink-0">
+              <svg viewBox="0 0 100 100" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <!-- درع أكاديمي -->
+                <path d="M50 6L86 20V48C86 71.5 70.6 88.8 50 95C29.4 88.8 14 71.5 14 48V20L50 6Z" fill="#0F294A" stroke="#F59E0B" stroke-width="3.5"/>
+                <!-- حلقة طبية داخلية -->
+                <circle cx="50" cy="49" r="24" stroke="#14B8A6" stroke-width="2" stroke-dasharray="4 3"/>
+                <!-- عصا الطب والأجنحة -->
+                <line x1="50" y1="24" x2="50" y2="76" stroke="#F8FAFC" stroke-width="3" stroke-linecap="round"/>
+                <circle cx="50" cy="22" r="4" fill="#F59E0B"/>
+                <path d="M32 33C38 29 44 31 50 35C56 31 62 29 68 33C63 38 56 39 50 38C44 39 37 38 32 33Z" fill="#14B8A6"/>
+                <!-- التفاف الثعبان الطبي -->
+                <path d="M41 44C41 40 59 40 59 46C59 52 41 52 41 58C41 64 57 64 56 69" stroke="#FBBF24" stroke-width="2.8" stroke-linecap="round"/>
+                <!-- نبض القلب أسفل الدرع -->
+                <path d="M28 73H39L43 66L49 79L54 70L58 73H72" stroke="#2DD4BF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <div>
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-200 text-xs sm:text-sm font-bold mb-1.5">
+                <span>جامعة صنعاء • كلية الطب والعلوم الصحية</span>
+              </div>
+              <p class="text-teal-200 text-xs sm:text-sm font-medium">وحدة التطوير الرقمي والكنترول السحابي للمعامل</p>
+            </div>
+          </div>
+
+          <!-- شارة الرابط الحي -->
+          <div class="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl px-4 py-3 text-center md:text-left w-full md:w-auto">
+            <div class="flex items-center justify-center md:justify-start gap-2 text-xs text-teal-200 font-bold mb-1">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+              <span>البوابة السحابية الرسمية للمنظومة</span>
+            </div>
+            <a href="https://med-lab-control.web.app" target="_blank" rel="noopener" class="font-mono text-sm sm:text-base font-extrabold text-amber-300 hover:text-white transition tracking-wide block" dir="ltr">
+              https://med-lab-control.web.app
+            </a>
+          </div>
+        </div>
+
+        <!-- العنوان الرئيسي والوصف -->
+        <div class="relative z-10 mt-7 pt-6 border-t border-white/15">
+          <h1 class="text-2xl sm:text-4xl font-black tracking-tight leading-snug text-white">
+            الدليل الإرشادي الشامل:
+            <span class="text-transparent bg-clip-text bg-gradient-to-l from-amber-300 via-yellow-200 to-teal-300">
+              منظومة كنترول المعامل السحابية
+            </span>
+          </h1>
+          <p class="mt-3 text-slate-200 text-sm sm:text-base leading-relaxed max-w-3xl font-medium">
+            نظام رقمي متكامل ومستجيب للهواتف الذكية، صُمم خصيصاً لأتمتة التحضير العملي، ورصد درجات المعامل واختبارات الـ <span class="font-bold text-teal-300">OSPE</span>، واحتساب الإنذارات والحرمان لحظياً بدقة وموثوقية عالية.
+          </p>
+
+          <!-- شريط المؤشرات السريعة (Key Highlights) -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-6">
+            <div class="bg-white/10 border border-white/15 rounded-2xl px-4 py-3 flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-teal-500/25 text-teal-300 flex items-center justify-center shrink-0">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
+              </div>
+              <div>
+                <div class="text-sm font-extrabold text-white">تطبيق هاتف مستقل (PWA)</div>
+                <div class="text-xs text-slate-300">تثبيت مباشر بدون متجر تطبيقات</div>
+              </div>
+            </div>
+
+            <div class="bg-white/10 border border-white/15 rounded-2xl px-4 py-3 flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-amber-500/25 text-amber-300 flex items-center justify-center shrink-0">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path></svg>
+              </div>
+              <div>
+                <div class="text-sm font-extrabold text-white">مزامنة سحابية فورية</div>
+                <div class="text-xs text-slate-300">حفظ لحظي في قاعدة بيانات الكنترول</div>
+              </div>
+            </div>
+
+            <div class="bg-white/10 border border-white/15 rounded-2xl px-4 py-3 flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-emerald-500/25 text-emerald-300 flex items-center justify-center shrink-0">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
+              </div>
+              <div>
+                <div class="text-sm font-extrabold text-white">حماية وتدقيق كامل</div>
+                <div class="text-xs text-slate-300">صلاحيات مخصصة وسجل رقابي زمني</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- ==================== جسم الإنفوجرافيك (الأقسام المرقمة 01 إلى 07) ==================== -->
+      <div class="p-5 sm:p-8 space-y-6 bg-slate-50/70">
+
+        <!-- صف 1: القسم 01 (تثبيت التطبيق) + القسم 02 (تسجيل الدخول والصلاحيات) -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+          <!-- القسم 01: التثبيت السريع على الهاتف كتطبيق مستقل (PWA) -->
+          <section data-role="all demonstrator admin" class="section-card bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 flex flex-col justify-between relative overflow-hidden">
+            <div class="absolute top-0 right-0 w-2 h-full bg-tealMed"></div>
+            <div>
+              <div class="flex items-center justify-between gap-3 mb-4">
+                <div class="flex items-center gap-3">
+                  <span class="w-11 h-11 rounded-2xl bg-navy text-white font-black text-lg flex items-center justify-center shadow-md shrink-0">01</span>
+                  <div>
+                    <h2 class="text-lg sm:text-xl font-extrabold text-navy">التثبيت السريع كتطبيق هاتف (PWA)</h2>
+                    <p class="text-xs text-slate-500 font-semibold">تشغيل بملء الشاشة بدون متصفح أو تعقيد</p>
+                  </div>
+                </div>
+                <span class="px-2.5 py-1 rounded-lg bg-teal-50 text-tealMed text-xs font-extrabold border border-teal-200">خطوة البداية</span>
+              </div>
+
+              <!-- خطوات التثبيت الثلاث -->
+              <div class="space-y-3 my-4">
+                <div class="flex items-start gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                  <span class="w-6 h-6 rounded-full bg-tealMed text-white text-xs font-black flex items-center justify-center shrink-0 mt-0.5">1</span>
+                  <div class="text-sm">
+                    <span class="font-bold text-navy">افتح الرابط في متصفح Chrome:</span>
+                    <span class="text-slate-600"> انتقل إلى <code class="text-xs bg-white px-1.5 py-0.5 rounded border border-slate-200 font-mono text-teal-700" dir="ltr">med-lab-control.web.app</code> من هاتفك.</span>
+                  </div>
+                </div>
+
+                <div class="flex items-start gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                  <span class="w-6 h-6 rounded-full bg-tealMed text-white text-xs font-black flex items-center justify-center shrink-0 mt-0.5">2</span>
+                  <div class="text-sm">
+                    <span class="font-bold text-navy">اختر "تثبيت التطبيق" (Install App):</span>
+                    <span class="text-slate-600"> اضغط على قائمة النقاط الثلاث (<strong class="text-navy">⋮</strong>) أعلى المتصفح ثم اختر التثبيت.</span>
+                  </div>
+                </div>
+
+                <div class="flex items-start gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                  <span class="w-6 h-6 rounded-full bg-tealMed text-white text-xs font-black flex items-center justify-center shrink-0 mt-0.5">3</span>
+                  <div class="text-sm">
+                    <span class="font-bold text-navy">التشغيل المستقل (Standalone):</span>
+                    <span class="text-slate-600"> ستظهر أيقونة <strong>شعار كلية الطب</strong> على شاشتك الرئيسية بسرعة فائقة واستهلاك شبه معدوم للبيانات.</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- محاكاة بصرية مصغرة لخطوات التثبيت على الهاتف -->
+            <div class="mt-2 pt-3 border-t border-slate-100">
+              <div class="bg-slate-900 rounded-2xl p-3 text-white flex items-center justify-between gap-2">
+                <!-- شاشة المتصفح -->
+                <div class="flex-1 bg-slate-800 rounded-xl p-2.5 border border-slate-700 text-center">
+                  <div class="flex items-center justify-between text-[10px] text-slate-400 mb-1.5 border-b border-slate-700 pb-1">
+                    <span class="font-mono truncate" dir="ltr">med-lab-control...</span>
+                    <span class="px-1.5 py-0.5 bg-amber-500 text-slate-950 font-black rounded">⋮</span>
+                  </div>
+                  <div class="bg-white text-slate-900 rounded-lg py-1.5 px-2 text-[11px] font-extrabold shadow flex items-center justify-center gap-1">
+                    <svg class="w-3.5 h-3.5 text-tealMed" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                    <span>تثبيت التطبيق</span>
+                  </div>
+                </div>
+
+                <!-- سهم انتقال -->
+                <svg class="w-6 h-6 text-amber-400 shrink-0 rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+
+                <!-- أيقونة الشاشة الرئيسية -->
+                <div class="flex-1 bg-gradient-to-br from-navy to-slate-800 rounded-xl p-2.5 border border-teal-500/40 flex flex-col items-center justify-center">
+                  <div class="w-10 h-10 rounded-full bg-white p-1 shadow-md flex items-center justify-center mb-1">
+                    <svg viewBox="0 0 60 60" class="w-full h-full">
+                      <path d="M30 4L52 12V29C52 43 42.5 53.5 30 57C17.5 53.5 8 43 8 29V12L30 4Z" fill="#0F294A" stroke="#D97706" stroke-width="2.5"/>
+                      <line x1="30" y1="15" x2="30" y2="46" stroke="#FFFFFF" stroke-width="2.2"/>
+                      <path d="M24 27C24 24 36 24 36 28C36 32 24 32 24 36C24 40 35 40 34 43" stroke="#14B8A6" stroke-width="2.2" fill="none"/>
+                    </svg>
+                  </div>
+                  <span class="text-[11px] font-extrabold text-teal-200">كنترول المعامل</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- القسم 02: تسجيل الدخول ونظام الصلاحيات الذكي (PIN & RBAC) -->
+          <section data-role="all demonstrator admin security" class="section-card bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 flex flex-col justify-between relative overflow-hidden">
+            <div class="absolute top-0 right-0 w-2 h-full bg-goldAccent"></div>
+            <div>
+              <div class="flex items-center justify-between gap-3 mb-4">
+                <div class="flex items-center gap-3">
+                  <span class="w-11 h-11 rounded-2xl bg-navy text-white font-black text-lg flex items-center justify-center shadow-md shrink-0">02</span>
+                  <div>
+                    <h2 class="text-lg sm:text-xl font-extrabold text-navy">تسجيل الدخول ونظام الصلاحيات الذكي</h2>
+                    <p class="text-xs text-slate-500 font-semibold">توجيه تلقائي حسب الدور الوظيفي عبر الرمز الشخصي</p>
+                  </div>
+                </div>
+                <span class="px-2.5 py-1 rounded-lg bg-amber-50 text-goldAccent text-xs font-extrabold border border-amber-200">RBAC ذكي</span>
+              </div>
+
+              <p class="text-sm text-slate-600 leading-relaxed mb-4">
+                لا يتطلب النظام تسجيل الدخول بحساب Google أو كلمة مرور معقدة؛ بمجرد إدخال <strong class="text-navy">الرمز الشخصي السري (PIN)</strong> يتحقق الخادم من هويتك ويفتح الواجهة المخصصة لصلاحياتك تلقائياً:
+              </p>
+
+              <!-- مخطط التفرع البصري للدخول -->
+              <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200/90">
+                <!-- مربع إدخال PIN -->
+                <div class="max-w-xs mx-auto bg-white rounded-xl border-2 border-navy p-2.5 text-center shadow-sm">
+                  <div class="text-[11px] font-bold text-slate-500 mb-1">بوابة الدخول الموحدة (PIN Code)</div>
+                  <div class="flex items-center justify-center gap-2 font-mono text-base font-black text-navy tracking-widest">
+                    <span class="w-7 h-7 rounded-lg bg-slate-100 border border-slate-300 flex items-center justify-center">•</span>
+                    <span class="w-7 h-7 rounded-lg bg-slate-100 border border-slate-300 flex items-center justify-center">•</span>
+                    <span class="w-7 h-7 rounded-lg bg-slate-100 border border-slate-300 flex items-center justify-center">•</span>
+                    <span class="w-7 h-7 rounded-lg bg-slate-100 border border-slate-300 flex items-center justify-center">•</span>
+                  </div>
+                </div>
+
+                <!-- أسهم التفرع -->
+                <div class="flex justify-center my-1.5">
+                  <svg class="w-48 h-6 text-slate-400" viewBox="0 0 200 26" fill="none">
+                    <path d="M100 0V12M100 12H35V24M100 12H165V24" stroke="currentColor" stroke-width="2"/>
+                    <polygon points="35,26 31,20 39,20" fill="#0D9488"/>
+                    <polygon points="165,26 161,20 169,20" fill="#D97706"/>
+                  </svg>
+                </div>
+
+                <!-- المساران -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <!-- مسار المعيد -->
+                  <div class="bg-white rounded-xl p-3 border-2 border-tealMed/50 shadow-sm">
+                    <div class="flex items-center gap-2 mb-1.5">
+                      <span class="w-2.5 h-2.5 rounded-full bg-tealMed"></span>
+                      <h3 class="text-xs sm:text-sm font-extrabold text-teal-800">مسار المعيد / المشرف</h3>
+                    </div>
+                    <p class="text-xs text-slate-600 leading-relaxed">
+                      وصول حصري ومركّز فقط للمعامل والمجموعات الطلابية المسندة إليه للتحضير ورصد الدرجات.
+                    </p>
+                  </div>
+
+                  <!-- مسار الكنترول -->
+                  <div class="bg-white rounded-xl p-3 border-2 border-goldAccent/50 shadow-sm">
+                    <div class="flex items-center gap-2 mb-1.5">
+                      <span class="w-2.5 h-2.5 rounded-full bg-goldAccent"></span>
+                      <h3 class="text-xs sm:text-sm font-extrabold text-amber-800">مسار مسؤول الكنترول</h3>
+                    </div>
+                    <p class="text-xs text-slate-600 leading-relaxed">
+                      تحكم إداري شامل بجميع المجموعات، لوحة المؤشرات الحية، التقارير الرسمية، وسجل التدقيق.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- صف 2: القسم 03 (التحضير العملي الذكي) + القسم 04 (رصد درجات المعامل و OSPE) -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+          <!-- القسم 03: التحضير العملي الذكي وإدارة الحضور -->
+          <section data-role="all demonstrator admin" class="section-card bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 flex flex-col justify-between relative overflow-hidden">
+            <div class="absolute top-0 right-0 w-2 h-full bg-emerald-600"></div>
+            <div>
+              <div class="flex items-center justify-between gap-3 mb-4">
+                <div class="flex items-center gap-3">
+                  <span class="w-11 h-11 rounded-2xl bg-navy text-white font-black text-lg flex items-center justify-center shadow-md shrink-0">03</span>
+                  <div>
+                    <h2 class="text-lg sm:text-xl font-extrabold text-navy">التحضير العملي الذكي وإدارة الحضور</h2>
+                    <p class="text-xs text-slate-500 font-semibold">تحضير سريع داخل المعمل بلمسة واحدة</p>
+                  </div>
+                </div>
+                <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-extrabold border border-emerald-200">تحضير فوري</span>
+              </div>
+
+              <ul class="space-y-2 text-sm text-slate-700 mb-4">
+                <li class="flex items-center gap-2">
+                  <svg class="w-4 h-4 text-tealMed shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>
+                  <span><strong>تصفية تلقائية:</strong> اختيار البلوك، رقم المعمل الأسبوعي، والمجموعة بضغطة زر.</span>
+                </li>
+                <li class="flex items-center gap-2">
+                  <svg class="w-4 h-4 text-tealMed shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>
+                  <span><strong>بحث فوري:</strong> الوصول لأي طالب بالاسم أو الرقم الجامعي خلال أجزاء من الثانية.</span>
+                </li>
+                <li class="flex items-center gap-2">
+                  <svg class="w-4 h-4 text-tealMed shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>
+                  <span><strong>مزامنة سحابية:</strong> اعتماد كشف الحضور مباشرةً في سجلات الكنترول.</span>
+                </li>
+              </ul>
+            </div>
+
+            <!-- محاكاة بصرية لواجهة تحضير الطلاب -->
+            <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200">
+              <div class="flex items-center justify-between text-[11px] font-bold text-slate-500 mb-2 px-1">
+                <span>معاينة بطاقة التحضير (معمل 4 • مجموعة G1)</span>
+                <span class="text-tealMed">حفظ تلقائي ✓</span>
+              </div>
+              <div class="space-y-2">
+                <!-- طالب 1 -->
+                <div class="bg-white rounded-xl p-2.5 border border-slate-200 flex items-center justify-between gap-2">
+                  <div>
+                    <div class="text-xs font-extrabold text-navy">أحمد محمد عبدالله القباطي</div>
+                    <div class="text-[10px] font-mono text-slate-400">ID: 430112</div>
+                  </div>
+                  <div class="flex items-center gap-1">
+                    <span class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[11px] font-extrabold shadow-sm">حاضر</span>
+                    <span class="px-2 py-1 rounded-lg bg-slate-100 text-slate-400 text-[11px] font-bold">بعذر</span>
+                    <span class="px-2 py-1 rounded-lg bg-slate-100 text-slate-400 text-[11px] font-bold">غائب</span>
+                  </div>
+                </div>
+                <!-- طالب 2 -->
+                <div class="bg-white rounded-xl p-2.5 border border-slate-200 flex items-center justify-between gap-2">
+                  <div>
+                    <div class="text-xs font-extrabold text-navy">سارة علي يحيى المتوكل</div>
+                    <div class="text-[10px] font-mono text-slate-400">ID: 430248</div>
+                  </div>
+                  <div class="flex items-center gap-1">
+                    <span class="px-2 py-1 rounded-lg bg-slate-100 text-slate-400 text-[11px] font-bold">حاضر</span>
+                    <span class="px-2.5 py-1 rounded-lg bg-amber-500 text-white text-[11px] font-extrabold shadow-sm">بعذر</span>
+                    <span class="px-2 py-1 rounded-lg bg-slate-100 text-slate-400 text-[11px] font-bold">غائب</span>
+                  </div>
+                </div>
+                <!-- طالب 3 -->
+                <div class="bg-white rounded-xl p-2.5 border border-slate-200 flex items-center justify-between gap-2">
+                  <div>
+                    <div class="text-xs font-extrabold text-navy">عمر خالد صالح الحميري</div>
+                    <div class="text-[10px] font-mono text-slate-400">ID: 430395</div>
+                  </div>
+                  <div class="flex items-center gap-1">
+                    <span class="px-2 py-1 rounded-lg bg-slate-100 text-slate-400 text-[11px] font-bold">حاضر</span>
+                    <span class="px-2 py-1 rounded-lg bg-slate-100 text-slate-400 text-[11px] font-bold">بعذر</span>
+                    <span class="px-2.5 py-1 rounded-lg bg-rose-600 text-white text-[11px] font-extrabold shadow-sm">غائب</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- القسم 04: رصد درجات المعامل والتقييم العملي (Grades & OSPE) -->
+          <section data-role="all demonstrator admin" class="section-card bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 flex flex-col justify-between relative overflow-hidden">
+            <div class="absolute top-0 right-0 w-2 h-full bg-navy"></div>
+            <div>
+              <div class="flex items-center justify-between gap-3 mb-4">
+                <div class="flex items-center gap-3">
+                  <span class="w-11 h-11 rounded-2xl bg-navy text-white font-black text-lg flex items-center justify-center shadow-md shrink-0">04</span>
+                  <div>
+                    <h2 class="text-lg sm:text-xl font-extrabold text-navy">رصد درجات المعامل والتقييم العملي</h2>
+                    <p class="text-xs text-slate-500 font-semibold">رصد درجات التقييم المستمر واختبارات OSPE بدقة</p>
+                  </div>
+                </div>
+                <span class="px-2.5 py-1 rounded-lg bg-blue-50 text-navy text-xs font-extrabold border border-blue-200">تدقيق آلي</span>
+              </div>
+
+              <ul class="space-y-2 text-sm text-slate-700 mb-4">
+                <li class="flex items-center gap-2">
+                  <svg class="w-4 h-4 text-goldAccent shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>
+                  <span><strong>رصد ميداني:</strong> إدخال درجات المشاركة الأسبوعية والتقييم العملي واختبار <span class="font-bold">OSPE</span> مباشرةً من الهاتف.</span>
+                </li>
+                <li class="flex items-center gap-2">
+                  <svg class="w-4 h-4 text-goldAccent shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>
+                  <span><strong>منع أخطاء الإدخال:</strong> تحقق فوري من الحد الأقصى للدرجة المسموحة لكل تقييم قبل الحفظ.</span>
+                </li>
+                <li class="flex items-center gap-2">
+                  <svg class="w-4 h-4 text-goldAccent shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>
+                  <span><strong>إلغاء التفريغ الورقي:</strong> ترحيل الدرجات مباشرةً إلى جداول الكنترول المركزية دون إعادة إدخال.</span>
+                </li>
+              </ul>
+            </div>
+
+            <!-- محاكاة بصرية لحقول رصد الدرجات -->
+            <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200">
+              <div class="flex items-center justify-between text-[11px] font-bold text-slate-500 mb-2 px-1">
+                <span>معاينة شاشة رصد الدرجات (الحد الأقصى: 20 درجة)</span>
+                <span class="text-emerald-700">نطاق صحيح ✓</span>
+              </div>
+              <div class="space-y-2.5">
+                <div class="bg-white rounded-xl p-2.5 border border-slate-200 flex items-center justify-between">
+                  <div>
+                    <div class="text-xs font-extrabold text-navy">أحمد محمد عبدالله القباطي</div>
+                    <div class="text-[10px] text-slate-500">التقييم العملي المستمر + OSPE</div>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <div class="px-3 py-1.5 rounded-lg bg-emerald-50 border-2 border-emerald-500 font-mono text-sm font-black text-emerald-800">
+                      18.5 <span class="text-[10px] font-normal text-slate-400">/ 20</span>
+                    </div>
+                    <span class="w-6 h-6 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-xs font-black">✓</span>
+                  </div>
+                </div>
+
+                <div class="bg-white rounded-xl p-2.5 border border-slate-200 flex items-center justify-between">
+                  <div>
+                    <div class="text-xs font-extrabold text-navy">سارة علي يحيى المتوكل</div>
+                    <div class="text-[10px] text-slate-500">التقييم العملي المستمر + OSPE</div>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <div class="px-3 py-1.5 rounded-lg bg-emerald-50 border-2 border-emerald-500 font-mono text-sm font-black text-emerald-800">
+                      19.0 <span class="text-[10px] font-normal text-slate-400">/ 20</span>
+                    </div>
+                    <span class="w-6 h-6 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-xs font-black">✓</span>
+                  </div>
+                </div>
+
+                <!-- تنبيه التحقق التلقائي -->
+                <div class="bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 flex items-center gap-2 text-[11px] text-amber-900 font-bold">
+                  <svg class="w-4 h-4 text-goldAccent shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                  <span>يرفض النظام تلقائياً أي قيمة تتجاوز السقف المحدد أو القيم السالبة لحماية دقة الرصد.</span>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- صف 3: القسم 05 (نظام الإنذارات والحرمان التلقائي - بعرض كامل) -->
+        <section data-role="all demonstrator admin" class="section-card bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 relative overflow-hidden">
+          <div class="absolute top-0 right-0 w-2 h-full bg-rose-600"></div>
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-5">
+            <div class="flex items-center gap-3">
+              <span class="w-11 h-11 rounded-2xl bg-navy text-white font-black text-lg flex items-center justify-center shadow-md shrink-0">05</span>
+              <div>
+                <h2 class="text-lg sm:text-xl font-extrabold text-navy">نظام الإنذارات والحرمان التلقائي (Automated Warnings)</h2>
+                <p class="text-xs text-slate-500 font-semibold">احتساب تراكمي آلي لنسب الغياب عبر أسابيع البلوك دون تدخل يدوي</p>
+              </div>
+            </div>
+            <span class="px-3 py-1 rounded-lg bg-rose-50 text-rose-700 text-xs font-extrabold border border-rose-200 self-start md:self-auto">تحديث لحظي مع كل تحضير</span>
+          </div>
+
+          <!-- مقياس المراحل الثلاث للإنذارات والحرمان -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+            <!-- المرحلة 1: وضع منتظم -->
+            <div class="rounded-2xl bg-emerald-50/80 border-2 border-emerald-200 p-4 relative">
+              <div class="flex items-center justify-between mb-2">
+                <span class="px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-xs font-extrabold">المرحلة الأولى</span>
+                <span class="w-3.5 h-3.5 rounded-full bg-emerald-500"></span>
+              </div>
+              <h3 class="text-base font-black text-emerald-900 mb-1">وضع أكاديمي منتظم</h3>
+              <p class="text-xs text-emerald-800 leading-relaxed">
+                حضور الطالب منتظم ضمن النسبة المسموحة في لائحة الكلية ولا توجد عليه أي قيود أو إنذارات غياب.
+              </p>
+            </div>
+
+            <!-- المرحلة 2: إنذار غياب -->
+            <div class="rounded-2xl bg-amber-50/90 border-2 border-amber-300 p-4 relative">
+              <div class="flex items-center justify-between mb-2">
+                <span class="px-2.5 py-0.5 rounded-full bg-amber-500 text-white text-xs font-extrabold">المرحلة الثانية</span>
+                <span class="w-3.5 h-3.5 rounded-full bg-amber-500 animate-pulse"></span>
+              </div>
+              <h3 class="text-base font-black text-amber-900 mb-1">إنذار غياب أول / نهائي</h3>
+              <p class="text-xs text-amber-900 leading-relaxed">
+                عند اقتراب غياب الطالب من الحد الأقصى المسموح، يُصدر النظام تنبيهاً بصرياً برتقالياً لتنبيه الطالب والمشرف مبكراً.
+              </p>
+            </div>
+
+            <!-- المرحلة 3: مستحق للحرمان -->
+            <div class="rounded-2xl bg-rose-50/90 border-2 border-rose-300 p-4 relative">
+              <div class="flex items-center justify-between mb-2">
+                <span class="px-2.5 py-0.5 rounded-full bg-rose-600 text-white text-xs font-extrabold">المرحلة الثالثة</span>
+                <span class="w-3.5 h-3.5 rounded-full bg-rose-600"></span>
+              </div>
+              <h3 class="text-base font-black text-rose-900 mb-1">تجاوز النسبة (مستحق للحرمان)</h3>
+              <p class="text-xs text-rose-900 leading-relaxed">
+                عند تجاوز سقف الغياب المقرر، يُدرج الطالب تلقائياً في كشف المحرومين المرفوع للكنترول لاتخاذ الإجراء اللائحي.
+              </p>
+            </div>
+          </div>
+
+          <!-- شريط تقدم بصري متصل -->
+          <div class="bg-slate-100 rounded-xl p-3 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div class="w-full sm:w-2/3 h-3 rounded-full overflow-hidden flex bg-slate-200">
+              <div class="w-1/2 bg-emerald-500 h-full" title="نطاق الحضور الآمن"></div>
+              <div class="w-1/4 bg-amber-500 h-full" title="نطاق الإنذار"></div>
+              <div class="w-1/4 bg-rose-600 h-full" title="نطاق الحرمان"></div>
+            </div>
+            <div class="text-xs font-bold text-slate-600 shrink-0">
+              يُستثنى الغياب <span class="text-amber-700 font-extrabold">(بعذر مقبول)</span> من احتساب الحرمان وفق ضوابط الكنترول.
+            </div>
+          </div>
+        </section>
+
+        <!-- صف 4: القسم 06 (لوحة المؤشرات، التقارير، وسجل التدقيق) -->
+        <section data-role="all admin" class="section-card bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 relative overflow-hidden">
+          <div class="absolute top-0 right-0 w-2 h-full bg-tealMed"></div>
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-5">
+            <div class="flex items-center gap-3">
+              <span class="w-11 h-11 rounded-2xl bg-navy text-white font-black text-lg flex items-center justify-center shadow-md shrink-0">06</span>
+              <div>
+                <h2 class="text-lg sm:text-xl font-extrabold text-navy">لوحة المؤشرات، التقارير الكنترولية، وسجل التدقيق</h2>
+                <p class="text-xs text-slate-500 font-semibold">أدوات المتابعة المركزية والرقابة الأكاديمية لإدارة الكنترول</p>
+              </div>
+            </div>
+            <span class="px-3 py-1 rounded-lg bg-amber-50 text-goldAccent text-xs font-extrabold border border-amber-200 self-start md:self-auto">أدوات الكنترول والإدارة</span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <!-- بطاقة 1: لوحة المؤشرات -->
+            <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 flex flex-col justify-between">
+              <div>
+                <div class="w-10 h-10 rounded-xl bg-navy text-teal-300 flex items-center justify-center mb-3 shadow-sm">
+                  <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+                </div>
+                <h3 class="text-base font-extrabold text-navy mb-1.5">لوحة المؤشرات الحية (Dashboard)</h3>
+                <p class="text-xs text-slate-600 leading-relaxed mb-3">
+                  عرض لحظي لإجمالي الطلاب، نسب الحضور والغياب العامة، ونسبة إنجاز رصد الدرجات لكل مجموعة عملية ومعيد.
+                </p>
+              </div>
+              <div class="bg-white rounded-xl p-2.5 border border-slate-200 flex items-center justify-between text-xs font-extrabold">
+                <span class="text-slate-500">إنجاز الرصد:</span>
+                <span class="text-tealMed font-mono">96.4% مكتمل</span>
+              </div>
+            </div>
+
+            <!-- بطاقة 2: التقارير الرسمية -->
+            <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 flex flex-col justify-between">
+              <div>
+                <div class="w-10 h-10 rounded-xl bg-tealMed text-white flex items-center justify-center mb-3 shadow-sm">
+                  <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                </div>
+                <h3 class="text-base font-extrabold text-navy mb-1.5">التقارير الكنترولية الرسمية</h3>
+                <p class="text-xs text-slate-600 leading-relaxed mb-3">
+                  استخراج كشوفات الحضور التراكمي، محاضر رصد الدرجات، وقوائم الإنذارات والحرمان منسقة وجاهزة للاعتماد والطباعة.
+                </p>
+              </div>
+              <div class="bg-white rounded-xl p-2.5 border border-slate-200 flex items-center justify-between text-xs font-extrabold">
+                <span class="text-slate-500">التصدير:</span>
+                <span class="text-navy">كشوفات معتمدة</span>
+              </div>
+            </div>
+
+            <!-- بطاقة 3: سجل التدقيق الزمني -->
+            <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 flex flex-col justify-between">
+              <div>
+                <div class="w-10 h-10 rounded-xl bg-goldAccent text-white flex items-center justify-center mb-3 shadow-sm">
+                  <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                </div>
+                <h3 class="text-base font-extrabold text-navy mb-1.5">سجل التدقيق الزمني (Audit Log)</h3>
+                <p class="text-xs text-slate-600 leading-relaxed mb-3">
+                  توثيق آلي غير قابل للتلاعب لكل تعديل على الدرجات أو الحضور (اسم المستخدم، التوقيت الدقيق، والقيمة قبل وبعد التعديل).
+                </p>
+              </div>
+              <div class="bg-white rounded-xl p-2.5 border border-slate-200 flex items-center justify-between text-xs font-extrabold">
+                <span class="text-slate-500">الشفافية:</span>
+                <span class="text-amber-700">تتبع 100% للحركات</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- صف 5: القسم 07 (مقارنة الصلاحيات والأمان السحابي) -->
+        <section data-role="all demonstrator admin security" class="section-card bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 relative overflow-hidden">
+          <div class="absolute top-0 right-0 w-2 h-full bg-navy"></div>
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-5">
+            <div class="flex items-center gap-3">
+              <span class="w-11 h-11 rounded-2xl bg-navy text-white font-black text-lg flex items-center justify-center shadow-md shrink-0">07</span>
+              <div>
+                <h2 class="text-lg sm:text-xl font-extrabold text-navy">مصفوفة الصلاحيات وضوابط الأمان السحابي</h2>
+                <p class="text-xs text-slate-500 font-semibold">توزيع واضح للمهام وحماية متقدمة لبيانات الطلاب والدرجات</p>
+              </div>
+            </div>
+            <span class="px-3 py-1 rounded-lg bg-slate-100 text-navy text-xs font-extrabold border border-slate-300 self-start md:self-auto">حوكمة وأمن المعلومات</span>
+          </div>
+
+          <!-- جدول مقارنة الصلاحيات -->
+          <div class="overflow-x-auto rounded-2xl border border-slate-200 mb-5">
+            <table class="w-full text-right border-collapse">
+              <thead>
+                <tr class="bg-navy text-white text-xs sm:text-sm">
+                  <th class="py-3 px-4 font-extrabold">المهمة / الصلاحية في النظام</th>
+                  <th class="py-3 px-4 text-center font-extrabold bg-teal-900/60">المعيد / المشرف العملي</th>
+                  <th class="py-3 px-4 text-center font-extrabold bg-amber-900/50">مسؤول الكنترول (Admin)</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 text-xs sm:text-sm">
+                <tr class="hover:bg-slate-50">
+                  <td class="py-3 px-4 font-bold text-navy">تحضير الطلاب في المجموعات المسندة إليه</td>
+                  <td class="py-3 px-4 text-center"><span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-emerald-100 text-emerald-700 font-black">✓</span></td>
+                  <td class="py-3 px-4 text-center"><span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-emerald-100 text-emerald-700 font-black">✓</span></td>
+                </tr>
+                <tr class="hover:bg-slate-50">
+                  <td class="py-3 px-4 font-bold text-navy">رصد درجات التقييم العملي واختبارات OSPE لمجموعاته</td>
+                  <td class="py-3 px-4 text-center"><span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-emerald-100 text-emerald-700 font-black">✓</span></td>
+                  <td class="py-3 px-4 text-center"><span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-emerald-100 text-emerald-700 font-black">✓</span></td>
+                </tr>
+                <tr class="hover:bg-slate-50">
+                  <td class="py-3 px-4 font-bold text-navy">الاطلاع على كافة المجموعات الطلابية وإدارتها</td>
+                  <td class="py-3 px-4 text-center"><span class="inline-flex items-center justify-center px-2 py-0.5 rounded bg-slate-100 text-slate-500 text-xs font-bold">مجموعاته فقط</span></td>
+                  <td class="py-3 px-4 text-center"><span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-emerald-100 text-emerald-700 font-black">✓</span></td>
+                </tr>
+                <tr class="hover:bg-slate-50">
+                  <td class="py-3 px-4 font-bold text-navy">استخراج التقارير الكنترولية وكشوفات الحرمان الشاملة</td>
+                  <td class="py-3 px-4 text-center"><span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-rose-100 text-rose-600 font-black">✕</span></td>
+                  <td class="py-3 px-4 text-center"><span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-emerald-100 text-emerald-700 font-black">✓</span></td>
+                </tr>
+                <tr class="hover:bg-slate-50">
+                  <td class="py-3 px-4 font-bold text-navy">مراجعة سجل التدقيق الزمني وإدارة حسابات المعيدين</td>
+                  <td class="py-3 px-4 text-center"><span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-rose-100 text-rose-600 font-black">✕</span></td>
+                  <td class="py-3 px-4 text-center"><span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-emerald-100 text-emerald-700 font-black">✓</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- شريط الضوابط الأمنية -->
+          <div class="rounded-2xl bg-gradient-to-l from-navy to-navyLight text-white p-4 sm:p-5">
+            <div class="flex items-center gap-2 text-amber-300 font-extrabold text-sm mb-3">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+              <span>ضوابط الأمان وحماية الخصوصية في البنية السحابية:</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+              <div class="bg-white/10 rounded-xl p-3 border border-white/10">
+                <div class="font-extrabold text-teal-200 mb-1">جلسات دخول مشفرة (Tokens)</div>
+                <p class="text-slate-200 leading-relaxed">يُصدر الخادم رمز جلسة مؤقت لكل دخول، مع إمكانية إيقاف أي جلسة فوراً من الكنترول.</p>
+              </div>
+              <div class="bg-white/10 rounded-xl p-3 border border-white/10">
+                <div class="font-extrabold text-teal-200 mb-1">قاعدة بيانات معزولة ومحمية</div>
+                <p class="text-slate-200 leading-relaxed">جداول البيانات مقيدة الصلاحية لحساب الكنترول الرئيسي فقط ولا يمكن الوصول إليها مباشرة.</p>
+              </div>
+              <div class="bg-white/10 rounded-xl p-3 border border-white/10">
+                <div class="font-extrabold text-teal-200 mb-1">صفر بيانات مخزنة على الهاتف</div>
+                <p class="text-slate-200 leading-relaxed">لا تُحفظ كشوفات الطلاب أو الدرجات في ذاكرة الهاتف، مما يحمي البيانات عند فقدان الجهاز.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- ==================== التذييل وإرشادات الاستخدام السريع (FOOTER) ==================== -->
+      <footer class="bg-slate-900 text-slate-300 px-6 py-6 border-t-4 border-goldAccent">
+        <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+          <div>
+            <div class="text-white font-extrabold text-sm sm:text-base mb-1">
+              كلية الطب والعلوم الصحية - جامعة صنعاء | منظومة كنترول المعامل السحابية
+            </div>
+            <p class="text-xs text-slate-400">
+              إرشاد سريع: يُنصح بالضغط على زر <strong>"حفظ"</strong> فور الانتهاء من تحضير كل مجموعة معملية لضمان المزامنة اللحظية، والحفاظ على سرية رمز الدخول الشخصي (PIN).
+            </p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="px-3 py-1.5 rounded-xl bg-white/10 text-teal-300 font-mono text-xs font-bold" dir="ltr">
+              med-lab-control.web.app
+            </span>
+          </div>
+        </div>
+      </footer>
+
+    </div>
+  </main>
+
+  <script>
+    // دالة تصفية وتظليل الأقسام حسب الدور الوظيفي المختار
+    function filterGuide(role, btnElement) {
+      // تحديث حالة الأزرار
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.classList.remove('bg-navy', 'text-white', 'shadow-sm');
+        btn.classList.add('bg-slate-100', 'text-slate-700');
+      });
+      btnElement.classList.remove('bg-slate-100', 'text-slate-700');
+      btnElement.classList.add('bg-navy', 'text-white', 'shadow-sm');
+
+      // تحديث مظهر بطاقات الإنفوجرافيك
+      const sections = document.querySelectorAll('.section-card');
+      sections.forEach(sec => {
+        const roles = sec.getAttribute('data-role') || '';
+        sec.classList.remove('filter-dimmed', 'filter-highlighted');
+        if (role !== 'all') {
+          if (roles.includes(role)) {
+            sec.classList.add('filter-highlighted');
+          } else {
+            sec.classList.add('filter-dimmed');
+          }
+        }
+      });
+    }
+
+    // دالة نسخ رابط المنظومة إلى الحافظة
+    function copyAppLink() {
+      const url = 'https://med-lab-control.web.app';
+      const tempInput = document.createElement('input');
+      tempInput.value = url;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      try {
+        document.execCommand('copy');
+        const copyText = document.getElementById('copyText');
+        copyText.textContent = 'تم النسخ ✓';
+        setTimeout(() => { copyText.textContent = 'نسخ الرابط'; }, 2000);
+      } catch (e) {
+        console.error('Copy failed', e);
+      }
+      document.body.removeChild(tempInput);
+    }
+  </script>
+</body>
+</html>

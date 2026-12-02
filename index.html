@@ -138,7 +138,7 @@
       header { padding-left:65px; padding-right:65px; }
     }
     @media print {
-      @page { size:A4; margin:10mm; }
+      @page { size:A4 landscape; margin:10mm; }
       .control-sidebar, .drawer-backdrop, .theme-toggle, .drawer-toggle { display:none !important; }
       body.control-active .container, body.control-active > header { margin:0; padding:0; }
       body.dark { color:#000; background:#fff; }
@@ -161,7 +161,8 @@
       .notice-page:last-child { break-after:auto; page-break-after:auto; }
       .notice-card { min-width:0; min-height:0; }
     }
-  </style>
+  #reopenLevel { max-width:100%; max-height:220px; overflow-y:auto; }
+</style>
 <link rel="manifest" href="/manifest.json">
 <link rel="icon" type="image/png" href="/icon-192.png?v=2">
 </head>
@@ -208,6 +209,7 @@
       <div><label>رقم الواتساب (اختياري للإرسال):</label><input type="text" id="newDemoPhone" placeholder="96777..."></div>
       <div><label>الرمز السري (اتركه فارغاً للتوليد التلقائي):</label><input type="text" id="newDemoPin" placeholder="6 أرقام تلقائياً"></div>
     </div>
+    <div id="assignmentRules"></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button type="button" class="btn btn-primary btn-sm" onclick="commitAssignmentRule()">تثبيت الاختيار</button><button type="button" class="btn btn-outline btn-sm" onclick="addAssignmentRule()">إضافة مجموعة أو نوع جديد</button></div>
     <div style="display:flex; gap:10px; margin-top:18px;">
       <button type="button" class="btn btn-green" style="flex:1;" onclick="saveDemonstrator()">💾 حفظ التكليف</button>
       <button type="button" class="btn btn-dark" onclick="closeDemoModal()">إلغاء</button>
@@ -251,7 +253,7 @@
       <hr style="border:0; border-top:1px solid #e2e8f0; margin:12px 0;">
       <div class="grid-4">
         <div><label>المستوى الدراسي:</label><select id="selDemoLevel" onchange="loadSession()"></select></div>
-        <div><label>نوع المجموعة:</label><select id="selGender" onchange="loadSession()"></select></div>
+        <div><label>نوع المجموعة:</label><select id="selGender" onchange="refreshAssignedGroups();loadSession()"></select></div>
         <div><label>رقم المجموعة:</label><select id="selGroup" onchange="loadSession()"></select></div>
         <div><label>رقم المعمل:</label><select id="selLab" onchange="loadSession()"></select></div>
       </div>
@@ -525,7 +527,7 @@
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <button type="button" class="btn btn-outline btn-sm" onclick="quickReport('WARNINGS_ONLY', 'VIEW')">⚠️ طباعة كشف المنذرين والمحرومين للدفعة</button>
           <button type="button" class="btn btn-outline btn-sm" onclick="quickReport('MASTER_40', 'CSV')">📊 تصدير الكشف النهائي الشامل (Excel)</button>
-          <button type="button" class="btn btn-outline btn-sm" onclick="quickReport('ATTENDANCE_MATRIX', 'VIEW')">📋 عرض مصفوفة الحضور الكاملة</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="quickReport('ATTENDANCE_MATRIX', 'VIEW')">📋 عرض مصفوفة الحضور الكاملة</button><button type="button" class="btn btn-outline btn-sm" onclick="quickReport('ATTENDANCE_MATRIX', 'CSV')">📥 تصدير مصفوفة الحضور Excel</button>
         </div>
       </div>
 
@@ -706,15 +708,15 @@
       </div>
 
       <div class="card">
-        <h2>📂 استيراد كشوف الطلاب والمعيدين وتحميل قوالب Excel (CSV) الجاهزة</h2>
+        <h2>📂 استيراد كشوف الطلاب والمعيدين وتحميل قوالب Excel الجاهزة</h2>
         <div class="grid-2">
           <div class="import-box">
             <div style="display:flex; justify-content:space-between; align-items:center;">
-              <strong style="color:var(--primary);">1. كشف الطلاب (.csv):</strong>
+              <strong style="color:var(--primary);">1. كشف الطلاب (.xlsx / .xls / .csv):</strong>
               <button type="button" class="btn btn-outline btn-sm" onclick="downloadExcelTemplate('STUDENTS')">📥 تحميل قالب الطلاب</button>
             </div>
             <p style="font-size:0.8rem; color:#475569; margin:6px 0 8px;">الأعمدة: (الرقم الأكاديمي | الاسم الكامل | النوع طلاب/طالبات | رقم المجموعة | المستوى)</p>
-            <input type="file" id="fileStudents" accept=".csv,.txt" style="margin-bottom:8px; background:#fff;">
+            <input type="file" id="fileStudents" accept=".xlsx,.xls,.csv" style="margin-bottom:8px; background:#fff;">
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
               <button type="button" class="btn btn-primary btn-sm" onclick="importCsvFile('STUDENTS', false)">➕ إضافة للكشف الحالي</button>
               <button type="button" class="btn btn-red btn-sm" onclick="importCsvFile('STUDENTS', true)">🔄 استبدال الكشف بالكامل</button>
@@ -723,11 +725,11 @@
 
           <div class="import-box">
             <div style="display:flex; justify-content:space-between; align-items:center;">
-              <strong style="color:var(--primary);">2. كشف تكاليف المعيدين (.csv):</strong>
+              <strong style="color:var(--primary);">2. كشف تكاليف المعيدين (.xlsx / .xls / .csv):</strong>
               <button type="button" class="btn btn-outline btn-sm" onclick="downloadExcelTemplate('DEMOS')">📥 تحميل قالب المعيدين</button>
             </div>
             <p style="font-size:0.8rem; color:#475569; margin:6px 0 8px;">الأعمدة: (اسم المعيد | رمز المقرر | النوع | المجموعات | الجوال | PIN اختياري)</p>
-            <input type="file" id="fileDemos" accept=".csv,.txt" style="margin-bottom:8px; background:#fff;">
+            <input type="file" id="fileDemos" accept=".xlsx,.xls,.csv" style="margin-bottom:8px; background:#fff;">
             <button type="button" class="btn btn-green btn-sm" onclick="importCsvFile('DEMOS', false)">📥 رفع واستيراد قائمة المعيدين</button>
           </div>
         </div>
@@ -819,6 +821,7 @@
   </div>
 </div>
 
+<script src="xlsx.full.min.js"></script>
 <script>
   const EXTERNAL_API_URL = "https://script.google.com/macros/s/AKfycbxgj1USOrIigVQ-K_4CrrjbFrrolrnziFOtkBVR4ycaBVzZXFmrS2tM8j0Y8Kbfpe_2/exec";
   (function() {
@@ -1122,7 +1125,7 @@
     selLvl.appendChild(levelOption);
 
     var selG = document.getElementById('selGender');
-    selG.innerHTML = d.gender === 'الكل'
+    selG.innerHTML = d.rules ? ['طالبات','طلاب'].filter(function(g) { return d.rules.some(function(r) { return r.gender === 'الكل' || r.gender === g; }); }).map(function(g) { return '<option value="' + g + '">' + g + '</option>'; }).join('') : d.gender === 'الكل'
       ? '<option value="طالبات">طالبات</option><option value="طلاب">طلاب</option>'
       : '<option value="' + escapeHtml(d.gender) + '">' + escapeHtml(d.gender) + '</option>';
 
@@ -1141,7 +1144,16 @@
     selL.innerHTML = labsHtml;
 
     restoreDemoSelection();
+    refreshAssignedGroups();
     loadSession();
+  }
+
+  function refreshAssignedGroups() {
+    var d = state.demo, gender = document.getElementById('selGender').value, el = document.getElementById('selGroup'), old = el.value;
+    var groups = d.rules ? [].concat.apply([], d.rules.filter(function(r) { return r.gender === 'الكل' || r.gender === gender; }).map(function(r) { return r.groups; })) : d.groups;
+    groups = groups.filter(function(g,i,a) { return a.indexOf(g) === i; });
+    el.innerHTML = groups.map(function(g) { return '<option value="' + escapeHtml(g) + '">المجموعة ' + escapeHtml(g) + '</option>'; }).join('');
+    if (groups.indexOf(old) !== -1) el.value = old;
   }
 
   function loadSession() {
@@ -1242,7 +1254,7 @@
             (isPres ? '☑ حاضر (اضغط للغياب)' : '☐ غائب (اضغط للحضور)') +
           '</button>' +
           '<input type="number" step="0.25" min="0" max="' + escapeHtml(maxSc) + '" id="partInp_' + idx + '" class="part-input" placeholder="المشاركة / ' + escapeHtml(maxSc) + '" ' +
-            'value="' + escapeHtml(st.partScore) + '" ' + (partLocked ? 'disabled' : '') + ' onchange="updatePart(' + idx + ', this, ' + Number(maxSc) + ')">' +
+            'value="' + escapeHtml(st.partScore) + '" ' + (partLocked ? 'disabled' : '') + ' oninput="updatePart(' + idx + ', this, ' + Number(maxSc) + ')">' +
         '</div>' +
       '</div>';
     }
@@ -1277,7 +1289,7 @@
     if (state.session.partSubmitted) return showMessage('تم إرسال درجات المشاركة مسبقاً ولا يمكن تعديلها.', 'تنبيه', '🔒');
     var maxSc = state.demo.courseMaxPartScore || 10;
     var val = document.getElementById('bulkPartVal').value.trim();
-    if (val === '' || Number(val) < 0 || Number(val) > maxSc) {
+    if (val === '' || !Number.isFinite(Number(val)) || Number(val) < 0 || Number(val) > maxSc) {
       return showMessage('يرجى إدخال درجة صحيحة بين 0 و ' + maxSc, 'تنبيه', '⚠️');
     }
     for (var idx = 0; idx < state.session.students.length; idx++) {
@@ -1302,9 +1314,9 @@
 
   function updatePart(idx, inputEl, maxSc) {
     var val = inputEl.value.trim();
-    if (val !== '' && (Number(val) < 0 || Number(val) > maxSc)) {
+    if (val !== '' && (!Number.isFinite(Number(val)) || Number(val) < 0 || Number(val) > maxSc)) {
       showMessage('عذراً، الدرجة القصوى لمشاركة هذا المقرر هي (' + maxSc + ') فقط!', 'تنبيه الدرجة', '⚠️');
-      inputEl.value = state.session.students[idx].partScore || '';
+      inputEl.value = state.session.students[idx].partScore == null ? '' : state.session.students[idx].partScore;
       return;
     }
     state.session.students[idx].partScore = val;
@@ -1348,24 +1360,23 @@
   }
 
   function handleSubmitPart() {
-    var maxSc = state.demo.courseMaxPartScore || 10;
-    showConfirm('هل أنت متأكد من اعتماد وإرسال درجات المشاركة النهائية (من ' + maxSc + ') لجميع طلاب هذه المجموعة؟', function() {
-      var gender = document.getElementById('selGender').value;
-      var groupNo = document.getElementById('selGroup').value;
+    var maxSc = state.demo.courseMaxPartScore == null ? 10 : state.demo.courseMaxPartScore;
+    showConfirm('سيتم حفظ الدرجات الحالية ثم إرسالها نهائياً. هل تريد المتابعة؟', function() {
+      var gender = document.getElementById('selGender').value, groupNo = document.getElementById('selGroup').value;
+      var payload = {courseCode:state.demo.courseCode, labNo:document.getElementById('selLab').value, gender:gender, groupNo:groupNo, demoName:state.demo.name, records:state.session.students};
       showLoader(true);
-      google.script.run.withFailureHandler(handleServerFailure).withSuccessHandler(function(res) {
-        if (handleSessionResponse(res)) return;
-        showLoader(false);
-        showMessage(res.message, res.success ? 'تم إرسال المشاركة' : 'تنبيه', res.success ? '🏆' : '⚠️');
-        if (res.success) {
-          clearLocalDraftBackup();
-          loadSession();
-        }
-      }).submitParticipationFinal(state.demo.courseCode, gender, groupNo, state.demo.name, state.demo.requiredLabs, maxSc, state.authToken);
+      google.script.run.withFailureHandler(handleServerFailure).withSuccessHandler(function(saved) {
+        if (handleSessionResponse(saved)) return;
+        if (!saved || !saved.success) { showLoader(false); return showMessage(saved && saved.message || 'تعذر حفظ المسودة.', 'تعذر الإرسال', '⚠️'); }
+        google.script.run.withFailureHandler(handleServerFailure).withSuccessHandler(function(res) {
+          if (handleSessionResponse(res)) return; showLoader(false);
+          showMessage(res.message, res.success ? 'تم إرسال المشاركة' : 'تنبيه', res.success ? '🏆' : '⚠️');
+          if (res.success) { clearLocalDraftBackup(); loadSession(); }
+        }).submitParticipationFinal(state.demo.courseCode, gender, groupNo, state.demo.name, state.demo.requiredLabs, maxSc, state.authToken);
+      }).saveAsDraft(payload, state.authToken);
     }, 'تأكيد إرسال درجات المشاركة');
   }
 
-  // ==================== بوابة الكنترول ====================
   function initControlPortal(stats) {
     document.body.classList.add('control-active');
     document.getElementById('controlView').classList.remove('hidden');
@@ -1584,26 +1595,14 @@
     card.scrollIntoView({ behavior: 'smooth' });
   }
 
-  function downloadCsvRows(rows, fileName) {
-    var lines = [];
-    for (var i = 0; i < rows.length; i++) {
-      var row = rows[i];
-      var cells = [];
-      for (var j = 0; j < row.length; j++) {
-        var value = String(row[j] === undefined || row[j] === null ? '' : row[j]);
-        if (/^[\s]*[=+@\-\t\r]/.test(value)) value = "'" + value;
-        cells.push('"' + value.replace(/"/g, '""') + '"');
-      }
-      lines.push(cells.join(','));
-    }
-    var csvContent = '\uFEFF' + lines.join('\n');
-    var blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-    var link = document.createElement('a');
-    link.href = URL.createObjectURL(blob);
-    link.download = fileName;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+  function exportToXlsx(rows, fileName) {
+    if (typeof XLSX === 'undefined') return showMessage('تعذر تحميل مكتبة Excel المحلية.', 'خطأ', '⚠️');
+    var sheet = XLSX.utils.aoa_to_sheet(rows.map(function(row) { return row.map(function(v) { return v == null ? '' : v; }); }));
+    var cols = Math.max.apply(null, rows.map(function(r) { return r.length; }).concat([0]));
+    sheet['!cols'] = Array.from({length:cols}, function(_, c) { return {wch:Math.min(45, Math.max(12, rows.reduce(function(m,r) { return Math.max(m, String(r[c] == null ? '' : r[c]).length + 2); }, 0)))}; });
+    var wb = XLSX.utils.book_new(); wb.Workbook = {Views:[{RTL:true}]};
+    XLSX.utils.book_append_sheet(wb, sheet, 'البيانات');
+    XLSX.writeFile(wb, String(fileName || 'تقرير').replace(/\.(csv|xlsx?)$/i, '') + '.xlsx');
   }
 
   function previewWarningNotices() {
@@ -1701,7 +1700,7 @@
       if (!res || !res.success) return showMessage(res && res.message || 'تعذر تجهيز التقرير.', 'خطأ', '❌');
 
       if (actionMode === 'CSV') {
-        downloadCsvRows(res.rows, res.fileName);
+        exportToXlsx(res.rows, res.fileName);
       } else {
         document.getElementById('noticesPrintCard').classList.add('hidden');
         var card = document.getElementById('printReportCard');
@@ -1742,7 +1741,7 @@
         ['د. أحمد محمد', 'ANAT', 'طلاب', '1,2,3,4', '967770000000', ''],
         ['د. سارة علي', 'PATH', 'طالبات', '1,2,3,4,5,6,7,8', '967771111111', '']
       ];
-      downloadCsvRows(rows1, 'قالب_استيراد_تكاليف_المعيدين.csv');
+      exportToXlsx(rows1, 'قالب_استيراد_تكاليف_المعيدين.csv');
     } else {
       var lvl = state.settings ? state.settings.levelName : 'المستوى الثاني';
       var rows2 = [
@@ -1750,7 +1749,7 @@
         ['260610001', 'أحمد محمد علي', 'طلاب', '1', lvl],
         ['260610002', 'فاطمة صالح حسن', 'طالبات', '1', lvl]
       ];
-      downloadCsvRows(rows2, 'قالب_استيراد_كشف_الطلاب.csv');
+      exportToXlsx(rows2, 'قالب_استيراد_كشف_الطلاب.csv');
     }
   }
 
@@ -1861,7 +1860,23 @@
     }, 'تأكيد فتح درجات المشاركة');
   }
 
+  var assignmentRules = [], editingRule = -1;
+  function renderAssignmentRules() {
+    document.getElementById('assignmentRules').innerHTML = assignmentRules.map(function(r,i) { return '<div>' + escapeHtml(r.gender) + ': ' + escapeHtml(r.groups.join('، ')) + ' <button type="button" class="btn btn-outline btn-sm" onclick="editAssignmentRule(' + i + ')">تعديل</button> <button type="button" class="btn btn-red btn-sm" onclick="deleteAssignmentRule(' + i + ')">إلغاء/حذف</button></div>'; }).join('');
+  }
+  function commitAssignmentRule() {
+    var gender = document.getElementById('newDemoGender').value, groups = document.getElementById('newDemoGroups').value.split(/[,،]/).map(function(g) { return g.trim(); }).filter(Boolean);
+    if (!groups.length || groups.some(function(g) { return !/^[1-9]$/.test(g); })) { showMessage('أدخل أرقام المجموعات من 1 إلى 9 مفصولة بفواصل.', 'تنبيه', '⚠️'); return false; }
+    groups = groups.filter(function(g,i,a) { return a.indexOf(g) === i; });
+    var rule = {gender:gender, groups:groups}; if (editingRule < 0) assignmentRules.push(rule); else assignmentRules[editingRule] = rule;
+    editingRule = -1; renderAssignmentRules(); return true;
+  }
+  function editAssignmentRule(i) { editingRule = i; document.getElementById('newDemoGender').value = assignmentRules[i].gender; document.getElementById('newDemoGroups').value = assignmentRules[i].groups.join(','); }
+  function deleteAssignmentRule(i) { assignmentRules.splice(i,1); editingRule = -1; renderAssignmentRules(); }
+  function addAssignmentRule() { editingRule = -1; document.getElementById('newDemoGroups').value = ''; }
+
   function openAddDemoModal() {
+    assignmentRules = []; editingRule = -1; renderAssignmentRules();
     document.getElementById('editDemoId').value = '';
     document.getElementById('newDemoName').value = '';
     document.getElementById('newDemoGroups').value = '1,2,3,4,5,6,7,8';
@@ -1873,11 +1888,12 @@
 
   function editDemonstrator(idx) {
     var d = state.demonstrators[idx];
+    assignmentRules = (d.rules || []).map(function(r) { return {gender:r.gender, groups:r.groups.slice()}; }); editingRule = -1; renderAssignmentRules();
     document.getElementById('editDemoId').value = d.id;
     document.getElementById('newDemoName').value = d.name;
     document.getElementById('newDemoCourse').value = d.courseCode;
     document.getElementById('newDemoGender').value = d.gender;
-    document.getElementById('newDemoGroups').value = d.groups;
+    document.getElementById('newDemoGroups').value = '';
     document.getElementById('newDemoPhone').value = d.phone;
     document.getElementById('newDemoPin').value = d.pin;
     document.getElementById('demoModalTitle').innerText = '✏️ تعديل تكليف: ' + d.name;
@@ -1889,7 +1905,9 @@
   }
 
   function saveDemonstrator() {
+    if (editingRule >= 0 || !assignmentRules.length) { if (!commitAssignmentRule()) return; }
     var obj = {
+      rules: assignmentRules,
       id: document.getElementById('editDemoId').value.trim(),
       name: document.getElementById('newDemoName').value.trim(),
       courseCode: document.getElementById('newDemoCourse').value,
@@ -1899,7 +1917,7 @@
       phone: document.getElementById('newDemoPhone').value.trim(),
       pin: document.getElementById('newDemoPin').value.trim()
     };
-    if (!obj.name || !obj.groups) return showMessage('يرجى إدخال اسم المعيد وأرقام المجموعات', 'تنبيه', '⚠️');
+    if (!obj.name || !obj.rules.length) return showMessage('يرجى إدخال اسم المعيد وأرقام المجموعات', 'تنبيه', '⚠️');
     closeDemoModal();
     showLoader(true);
     google.script.run.withFailureHandler(handleServerFailure).withSuccessHandler(function(res) {
@@ -1937,7 +1955,7 @@
         '<td><strong>' + escapeHtml(d.name) + '</strong></td>' +
         '<td>' + escapeHtml(d.courseCode) + '</td>' +
         '<td>' + escapeHtml(d.gender) + '</td>' +
-        '<td>' + escapeHtml(d.groups) + '</td>' +
+        '<td>' + escapeHtml((d.rules || []).map(function(r) { return r.gender + ': ' + r.groups.join('? '); }).join(' | ') || d.groups) + '</td>' +
         '<td><span class="badge badge-draft" style="font-size:0.9rem;">' + escapeHtml(d.pin) + '</span></td>' +
         '<td><span class="badge ' + (isActive ? 'badge-sub' : 'badge-stop') + '">' + escapeHtml(d.status) + '</span></td>' +
         '<td style="display:flex; gap:4px; justify-content:center; flex-wrap:wrap;">' +
@@ -2125,56 +2143,53 @@
     }, 'تأكيد تصفير السجلات لبلوك جديد');
   }
 
-  function parseCsvText(text) {
-    var lines = text.split(/\r?\n/);
-    var rows = [];
-    for (var i = 0; i < lines.length; i++) {
-      var line = lines[i].trim();
-      if (!line) continue;
-      var cols = line.split(/,|;|\t/).map(function(c) { return c.replace(/^"|"$/g, '').trim(); });
-      rows.push(cols);
-    }
-    return rows;
+  function normalizeImportHeader(value) {
+    return String(value || '').trim().toLowerCase().replace(/[\u064b-\u065f\u0640\s_\-]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه');
   }
-
+  function normalizeStudentRows(rows) {
+    if (!rows.length) return [];
+    var aliases = [['studentid','الرقمالاكاديمي','الرقمالجامعي','رقمالطالب'], ['fullname','اسمالطالب','الاسم','الاسمالكامل'], ['gender','النوع','الجنس'], ['groupno','المجموعه','رقمالمجموعه'], ['levelname','المستوى','المستوىالدراسي']];
+    var headers = rows[0].map(normalizeImportHeader);
+    var indexes = aliases.map(function(a) { return headers.findIndex(function(h) { return a.indexOf(h) !== -1; }); });
+    if (indexes[0] < 0 || indexes[1] < 0) return rows;
+    return rows.slice(1).map(function(r) { return indexes.map(function(i) { return i < 0 ? '' : (r[i] == null ? '' : r[i]); }); });
+  }
   function importCsvFile(targetType, replaceAll) {
-    var fileInput = document.getElementById(targetType === 'STUDENTS' ? 'fileStudents' : 'fileDemos');
-    if (!fileInput.files || !fileInput.files[0]) return showMessage('يرجى اختيار ملف CSV أولاً! (يمكنك تحميل القالب الجاهز وتعبئته)', 'تنبيه', '📂');
-
-    var runImport = function() {
+    var input = document.getElementById(targetType === 'STUDENTS' ? 'fileStudents' : 'fileDemos');
+    if (!input.files || !input.files[0]) return showMessage('يرجى اختيار ملف أولاً.', 'تنبيه', '⚠️');
+    var run = function() {
       var reader = new FileReader();
+      reader.onerror = function() { showMessage('تعذر قراءة الملف.', 'خطأ', '⚠️'); };
       reader.onload = function(e) {
-        var rows = parseCsvText(e.target.result);
-        showLoader(true);
-        if (targetType === 'STUDENTS') {
-          google.script.run.withFailureHandler(handleServerFailure).withSuccessHandler(function(res) {
-        if (handleSessionResponse(res)) return;
-            showLoader(false);
-            showMessage(res.message, 'استيراد الطلاب', '✅');
-            if (res.success) updateStatsBoxes(res.summaryStats);
-          }).bulkImportStudents(rows, replaceAll, state.authToken);
-        } else {
-          google.script.run.withFailureHandler(handleServerFailure).withSuccessHandler(function(res) {
-        if (handleSessionResponse(res)) return;
-            showLoader(false);
-            showMessage(res.message, 'استيراد المعيدين', '✅');
-            if (res.success) {
-              state.demonstrators = res.demonstrators;
-              state.trackingList = res.trackingList || state.trackingList;
-              renderDemosTable();
-              renderTrackingTable();
-            }
+        try {
+          var book = XLSX.read(e.target.result, {type:'array', raw:false, codepage:65001});
+          var rows = XLSX.utils.sheet_to_json(book.Sheets[book.SheetNames[0]], {header:1, raw:false, defval:'', blankrows:false});
+          if (targetType === 'STUDENTS') rows = normalizeStudentRows(rows);
+          if (!rows.length) return showMessage('الملف فارغ.', 'تنبيه', '⚠️');
+          showLoader(true);
+          if (targetType !== 'STUDENTS') return google.script.run.withFailureHandler(handleServerFailure).withSuccessHandler(function(res) {
+            if (handleSessionResponse(res)) return; showLoader(false); showMessage(res.message, 'استيراد المعيدين', res.success ? '✅' : '⚠️');
+            if (res.success) { state.demonstrators = res.demonstrators; state.trackingList = res.trackingList || state.trackingList; renderDemosTable(); renderTrackingTable(); }
           }).bulkImportDemonstrators(rows, state.authToken);
-        }
+          var offset = 0, imported = 0, skipped = 0;
+          var importId = replaceAll ? (crypto.randomUUID ? crypto.randomUUID() : Array.from(crypto.getRandomValues(new Uint8Array(16)), function(v) { return v.toString(16).padStart(2, '0'); }).join('')) : '';
+          function next() {
+            var batch = rows.slice(offset, offset + 250);
+            google.script.run.withFailureHandler(function(err) { showLoader(false); showMessage((replaceAll ? 'تعذر تأكيد نتيجة الرفع. تحقق من القائمة الحالية قبل إعادة المحاولة. ' : 'توقف الرفع بعد حفظ ' + imported + ' سجل. ') + (err.message || err), 'استيراد غير مكتمل', '⚠️'); }).withSuccessHandler(function(res) {
+              if (handleSessionResponse(res)) return;
+              if (!res.success) { showLoader(false); return showMessage((replaceAll ? 'لم يكتمل الاستبدال. ' : 'توقف الرفع بعد حفظ ' + imported + ' سجل. ') + res.message, 'استيراد غير مكتمل', '⚠️'); }
+              imported += res.imported || 0; skipped += res.skipped || 0; offset += batch.length;
+              if (offset < rows.length) return next();
+              showLoader(false); if (res.summaryStats) updateStatsBoxes(res.summaryStats);
+              showMessage(replaceAll ? (res.committed ? 'تم استبدال القائمة بعد التحقق من ' + res.totalImported + ' سجل وحفظ نسخة احتياطية.' + (res.cleanupWarning ? ' ' + res.cleanupWarning : '') : 'لم يتم تأكيد استبدال القائمة.') : 'تم حفظ ' + imported + ' سجل، وتجاوز ' + skipped + ' صف غير صالح أو مكرر.', 'نتيجة الاستيراد', res.committed || !replaceAll ? '✅' : '⚠️');
+            }).bulkImportStudents(batch, replaceAll, state.authToken, replaceAll ? {importId:importId, offset:offset, totalCount:rows.length, isFinalBatch:offset + batch.length === rows.length} : null);
+          }
+          next();
+        } catch (err) { showLoader(false); showMessage('تعذر تحليل الملف: ' + err.message, 'خطأ', '⚠️'); }
       };
-      reader.readAsText(fileInput.files[0], 'UTF-8');
+      reader.readAsArrayBuffer(input.files[0]);
     };
-
-    if (replaceAll) {
-      showConfirm('تنبيه: سيتم مسح كشف الطلاب الحالي واستبداله بالملف الجديد. هل تريد المتابعة؟', runImport, 'تأكيد استبدال الكشف');
-    } else {
-      runImport();
-    }
+    if (replaceAll) showConfirm('ستُجهّز القائمة الجديدة أولاً، ثم تُحفظ نسخة احتياطية قبل استبدال القائمة الحالية.', run, 'تأكيد الاستبدال'); else run();
   }
 
   function copyStudentPortalLink() {

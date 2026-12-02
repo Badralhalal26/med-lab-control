@@ -247,6 +247,8 @@ function loginUser(pinCode) {
           var gt = grpArr[g].trim();
           if (/^[1-9]$/.test(gt) && cleanGroups.indexOf(gt) === -1) cleanGroups.push(gt);
         }
+        var rules = parseAssignmentRules_(String(demData[i][4] || 'الكل').trim(), demData[i][5]);
+        cleanGroups = [].concat.apply([], rules.map(function(r) { return r.groups; })).filter(function(g,i,a) { return a.indexOf(g) === i; });
         var demo = {
             id: String(demData[i][0]),
             name: String(demData[i][1]),
@@ -256,7 +258,7 @@ function loginUser(pinCode) {
             courseMaxPartScore: parseNum_(courseObj.maxScore, 10),
             levelName: String(demData[i][3] || settings.levelName),
             gender: String(demData[i][4] || 'الكل').trim(),
-            groups: cleanGroups
+            groups: cleanGroups, rules: rules
           };
         loginCache.remove('login_attempts');
         return {
@@ -497,12 +499,25 @@ function buildSessionKey_(courseCode, levelName, labNo, gender, groupNo) {
   return courseCode + (levelName ? '_' + encodeURIComponent(String(levelName).trim()) : '') + '_L' + labNo + '_' + gender + '_G' + groupNo;
 }
 
+function parseAssignmentRules_(gender, value) {
+  var rules;
+  try { rules = JSON.parse(String(value)); } catch (e) { rules = null; }
+  if (!Array.isArray(rules)) rules = [{gender:gender, groups:String(value || '').split(/[,،]/)}];
+  var out = [];
+  rules.forEach(function(r) {
+    if (!r || ['طلاب','طالبات','الكل'].indexOf(r.gender) < 0 || !Array.isArray(r.groups)) return;
+    var groups = r.groups.map(function(g) { return String(g).trim(); }).filter(function(g, i, arr) { return /^[1-9]$/.test(g) && arr.indexOf(g) === i; });
+    if (groups.length) out.push({gender:r.gender, groups:groups});
+  });
+  return out;
+}
+
 function validateDemoScope_(demo, courseCode, gender, groupNo, labNo) {
   var group = String(groupNo || '').trim();
   var lab = Number(labNo);
   return !!demo && !!String(demo.levelName || '').trim() && String(courseCode) === String(demo.courseCode) &&
-    (gender === 'طلاب' || gender === 'طالبات') && (demo.gender === 'الكل' || demo.gender === gender) &&
-    /^[1-9]$/.test(group) && Array.isArray(demo.groups) && demo.groups.map(String).indexOf(group) !== -1 &&
+    (gender === 'طلاب' || gender === 'طالبات') && /^[1-9]$/.test(group) &&
+    (demo.rules || parseAssignmentRules_(demo.gender, (demo.groups || []).join(','))).some(function(r) { return (r.gender === 'الكل' || r.gender === gender) && r.groups.indexOf(group) !== -1; }) &&
     (labNo == null || (Number.isInteger(lab) && lab >= 1 && lab <= Number(demo.requiredLabs)));
 }
 
@@ -630,12 +645,10 @@ function saveAsDraft(payload, authToken) {
     var match = findDraftRow_(ss, drData, demo.courseCode, levelName, payload.labNo, payload.gender, payload.groupNo);
     var sessionKey = match >= 0 ? String(drData[match][0]) : buildSessionKey_(demo.courseCode, levelName, payload.labNo, payload.gender, payload.groupNo);
 
-    var rowIndex = -1;
+    var rowIndex = -1, attendanceSubmitted = false;
     for (var i = 1; i < drData.length; i++) {
       if (String(drData[i][0]) === sessionKey) {
-        if (String(drData[i][6]) === 'SUBMITTED') {
-          return { success: false, message: 'تم اعتماد هذا المعمل نهائياً للكنترول ولا يمكن تعديله.' };
-        }
+        attendanceSubmitted = String(drData[i][6]) === 'SUBMITTED';
         rowIndex = i + 1;
         break;
       }
@@ -651,7 +664,8 @@ function saveAsDraft(payload, authToken) {
     for (var r = 0; r < payload.records.length; r++) {
       var rec = payload.records[r];
       var id = String(rec.id || '').trim();
-      var score = rec.partScore === '' || rec.partScore == null ? '' : parseNum_(rec.partScore, NaN);
+      var scoreText = String(rec.partScore == null ? '' : rec.partScore).trim();
+      var score = scoreText === '' ? '' : (/^(?:\d+(?:[.,]\d+)?|[.,]\d+)$/.test(scoreText) ? Number(scoreText.replace(',', '.')) : NaN);
       if (!allowedIds[id] || seenIds[id] || (Number(rec.present) !== 0 && Number(rec.present) !== 1) || (score !== '' && (!isFinite(score) || score < 0 || score > Number(demo.courseMaxPartScore)))) return { success: false, message: 'بيانات الطلاب أو الدرجات غير صالحة.' };
       seenIds[id] = true;
       jsonMap[id] = { present: Number(rec.present), partScore: score };
@@ -659,14 +673,15 @@ function saveAsDraft(payload, authToken) {
 
     var now = new Date();
     if (rowIndex > 0) {
-      drSheet.getRange(rowIndex, 7).setValue('DRAFT');
+      drSheet.getRange(rowIndex, 7).setValue(attendanceSubmitted ? 'SUBMITTED' : 'DRAFT');
       drSheet.getRange(rowIndex, 8).setValue(demo.name);
       drSheet.getRange(rowIndex, 9).setValue(JSON.stringify(jsonMap));
+      drSheet.getRange(rowIndex, 10).setValue(now);
     } else {
-      drSheet.appendRow([sessionKey, demo.courseCode, payload.labNo, payload.gender, payload.groupNo, now, 'DRAFT', demo.name, JSON.stringify(jsonMap)]);
+      drSheet.appendRow([sessionKey, demo.courseCode, payload.labNo, payload.gender, payload.groupNo, now, 'DRAFT', demo.name, JSON.stringify(jsonMap), now]);
     }
 
-    return { success: true, message: 'تم حفظ التحضير ودرجات المشاركة كمسودة بنجاح.' };
+    return { success: true, message: attendanceSubmitted ? 'تم حفظ مسودة المشاركة ويبقى التحضير معتمداً.' : 'تم حفظ التحضير والمشاركة كمسودة بنجاح.' };
   } catch (e) {
     return { success: false, message: 'خطأ أثناء الحفظ: ' + e.message };
   } finally {
@@ -821,6 +836,7 @@ function addOrUpdateDemonstrator(demoObj, authToken) {
     var ss = SpreadsheetApp.getActiveSpreadsheet();
     var demSheet = getOrCreateSheet_(ss, 'Demonstrators', ['Demo_ID','Demo_Name','Course_Code','Level_Name','Gender','Groups_List','Pin_Code','Status','Phone']);
     var data = demSheet.getDataRange().getDisplayValues();
+    if (demoObj.rules) { var validatedRules = parseAssignmentRules_('', JSON.stringify(demoObj.rules)); if (!validatedRules.length || validatedRules.length !== demoObj.rules.length) return {success:false, message:'قواعد التكليف غير صالحة.'}; demoObj.groups = JSON.stringify(validatedRules); demoObj.gender = 'الكل'; }
     var pin = demoObj.pin ? String(demoObj.pin).trim() : String(Math.floor(100000 + Math.random() * 900000));
 
     for (var p = 1; p < data.length; p++) {
@@ -973,7 +989,7 @@ function saveOspeGroupScores(records, ospeMax, authToken) {
   }
 }
 
-function bulkImportStudents(rows, replaceAll, authToken) {
+function bulkImportStudents(rows, replaceAll, authToken, importOptions) {
   var auth = requireAuth_(authToken, ['ADMIN', 'ASSISTANT_EDIT']);
   if (!auth.success) return auth;
   var lock = LockService.getScriptLock();
@@ -982,39 +998,90 @@ function bulkImportStudents(rows, replaceAll, authToken) {
     var ss = SpreadsheetApp.getActiveSpreadsheet();
     var stSheet = getOrCreateSheet_(ss, 'Students', ['Student_ID','Full_Name','Gender','Group_No','Level_Name']);
     var settings = getBlockSettingsObj_(ss);
-    var courses = getCoursesList_(ss);
-
-    var cleanRows = [];
+    if (!Array.isArray(rows) || !rows.length || rows.length > 250) return {success:false, message:'يجب إرسال دفعة من 1 إلى 250 صفاً.'};
+    var stage, stageData, staged = [], seen = {}, options = importOptions || {};
+    if (replaceAll) {
+      if (!/^[a-zA-Z0-9_-]{16,100}$/.test(String(options.importId || '')) || !Number.isInteger(options.offset) || options.offset < 0 || !Number.isInteger(options.totalCount) || options.totalCount < 1 || typeof options.isFinalBatch !== 'boolean') return {success:false, message:'بيانات عملية الاستبدال غير صالحة.'};
+      stage = getOrCreateSheet_(ss, 'Students_Staging', ['Import_ID','Student_ID','Full_Name','Gender','Group_No','Level_Name']);
+      stageData = stage.getDataRange().getDisplayValues();
+      for (var x = 1; x < stageData.length; x++) if (String(stageData[x][0]) === options.importId) { staged.push(stageData[x].slice(1,6)); seen[String(stageData[x][1])] = true; }
+      if (staged.length !== options.offset || options.offset + rows.length > options.totalCount || options.isFinalBatch !== (options.offset + rows.length === options.totalCount)) return {success:false, message:'ترتيب الدفعات أو العدد المتوقع غير متطابق؛ لم تتغير القائمة الحالية.'};
+    } else {
+      var existing = stSheet.getDataRange().getDisplayValues();
+      for (var j = 1; j < existing.length; j++) seen[String(existing[j][0]).trim()] = true;
+    }
+    var cleanRows = [], skipped = 0;
     for (var i = 0; i < rows.length; i++) {
-      var r = rows[i];
-      var id = String(r[0] || '').trim();
-      var name = String(r[1] || '').trim();
-      if (id && name && id !== 'Student_ID' && id !== 'الرقم الأكاديمي') {
-        cleanRows.push([id, name, String(r[2] || 'طلاب').trim(), String(r[3] || '1').trim(), String(r[4] || settings.levelName).trim()]);
+      var r = rows[i] || [], id = String(r[0] == null ? '' : r[0]).trim(), name = String(r[1] == null ? '' : r[1]).trim();
+      if (id && name && id !== 'Student_ID' && id !== 'الرقم الأكاديمي' && !seen[id]) {
+        cleanRows.push([id, name, String(r[2] || 'طلاب').trim(), String(r[3] || '1').trim(), String(r[4] || settings.levelName).trim()]); seen[id] = true;
+      } else skipped++;
+    }
+    if (replaceAll && skipped) return {success:false, message:'تحتوي الدفعة على صف فارغ أو مكرر؛ لم تتغير القائمة الحالية.', invalidRows:skipped};
+    if (!replaceAll) {
+      if (cleanRows.length) {
+        var start = stSheet.getLastRow() + 1;
+        var needed = start + cleanRows.length - 1;
+        if (stSheet.getMaxRows() < needed) stSheet.insertRowsAfter(stSheet.getMaxRows(), needed - stSheet.getMaxRows());
+        stSheet.getRange(start, 1, cleanRows.length, 1).setNumberFormat('@');
+        stSheet.getRange(start, 1, cleanRows.length, 5).setValues(cleanRows);
       }
+      return {success:true, imported:cleanRows.length, skipped:skipped, message:'تم استيراد الدفعة.', summaryStats:getControlDashboardStats_(ss, settings, getCoursesList_(ss))};
     }
-
-    if (cleanRows.length === 0) return { success: false, message: 'لم يتم العثور على صفوف طلاب صالحة في الملف!' };
-
-    if (replaceAll && stSheet.getLastRow() > 1) {
-      stSheet.getRange(2, 1, stSheet.getLastRow() - 1, 5).clearContent();
+    var stagedRows = cleanRows.map(function(r) { return [options.importId].concat(r); });
+    var stageStart = stage.getLastRow() + 1;
+    var stageRequired = stageStart + stagedRows.length - 1;
+    if (stage.getMaxRows() < stageRequired) stage.insertRowsAfter(stage.getMaxRows(), stageRequired - stage.getMaxRows());
+    stage.getRange(stageStart, 2, stagedRows.length, 1).setNumberFormat('@');
+    stage.getRange(stageStart, 1, stagedRows.length, 6).setValues(stagedRows);
+    if (!options.isFinalBatch) return {success:true, imported:cleanRows.length, skipped:0, staged:options.offset + cleanRows.length, committed:false, message:'تم تجهيز الدفعة دون تغيير القائمة الحالية.'};
+    var allRows = staged.concat(cleanRows);
+    if (allRows.length !== options.totalCount) return {success:false, message:'عدد السجلات المجهزة لا يطابق العدد المتوقع؛ لم تتغير القائمة الحالية.'};
+    var previousBackup = ss.getSheetByName('Students_Backup');
+    var backup = stSheet.copyTo(ss);
+    try {
+      if (previousBackup) previousBackup.setName('Students_Backup_old_' + Utilities.getUuid().replace(/-/g, ''));
+      backup.setName('Students_Backup');
+    } catch (backupError) {
+      if (previousBackup) { try { previousBackup.setName('Students_Backup'); } catch (ignored) {} }
+      try { ss.deleteSheet(backup); } catch (ignored2) {}
+      throw backupError;
     }
-
-    var startRow = replaceAll ? 2 : (stSheet.getLastRow() + 1);
-    stSheet.getRange(startRow, 1, cleanRows.length, 5).setValues(cleanRows);
-
-    writeAuditLog_(ss, 'CONTROL', 'IMPORT_STUDENTS', 'استيراد (' + cleanRows.length + ') طالب/ة (استبدال=' + replaceAll + ')');
-
-    return {
-      success: true,
-      message: 'تم استيراد (' + cleanRows.length + ') طالب/ة بنجاح!',
-      summaryStats: getControlDashboardStats_(ss, settings, courses)
-    };
+    var oldCount = Math.max(0, stSheet.getLastRow() - 1), writeCount = Math.max(oldCount, allRows.length);
+    var replacement = allRows.slice();
+    while (replacement.length < writeCount) replacement.push(['','','','','']);
+    try {
+      if (stSheet.getMaxRows() < writeCount + 1) stSheet.insertRowsAfter(stSheet.getMaxRows(), writeCount + 1 - stSheet.getMaxRows());
+      stSheet.getRange(2, 1, writeCount, 1).setNumberFormat('@');
+      stSheet.getRange(2, 1, writeCount, 5).setValues(replacement);
+      SpreadsheetApp.flush();
+    } catch (swapError) {
+      try {
+        var original = backup.getDataRange().getDisplayValues().slice(1).map(function(r) { return [r[0] || '',r[1] || '',r[2] || '',r[3] || '',r[4] || '']; });
+        while (original.length < writeCount) original.push(['','','','','']);
+        stSheet.getRange(2, 1, original.length, 5).setValues(original);
+        SpreadsheetApp.flush();
+      } catch (restoreError) { return {success:false, message:'فشل الاستبدال والاستعادة التلقائية. استعد القائمة من Students_Backup: ' + restoreError.message}; }
+      return {success:false, message:'فشل الاستبدال وأُعيدت القائمة من النسخة الاحتياطية: ' + swapError.message};
+    }
+    // Preserve rows belonging to concurrent imports.
+    var cleanupWarning = '';
+    try {
+      var cleanupRows = stage.getDataRange().getDisplayValues();
+      for (var k = cleanupRows.length - 1; k >= 1;) {
+        if (String(cleanupRows[k][0]) !== options.importId) { k--; continue; }
+        var end = k;
+        while (k >= 1 && String(cleanupRows[k][0]) === options.importId) k--;
+        stage.getRange(k + 2, 1, end - k, 6).clearContent();
+      }
+    } catch (cleanupError) { cleanupWarning = 'تم الاستبدال لكن تعذر تنظيف التجهيز: ' + cleanupError.message; }
+    try { if (previousBackup) ss.deleteSheet(previousBackup); } catch (ignored3) {}
+    try { writeAuditLog_(ss, 'CONTROL', 'REPLACE_STUDENTS', options.importId + ': ' + allRows.length); } catch (ignored4) {}
+    var stats = null; try { stats = getControlDashboardStats_(ss, settings, getCoursesList_(ss)); } catch (ignored5) {}
+    return {success:true, imported:cleanRows.length, skipped:0, committed:true, totalImported:allRows.length, summaryStats:stats, cleanupWarning:cleanupWarning, message:'تم استبدال القائمة وحفظ النسخة الاحتياطية.'};
   } catch (e) {
     return { success: false, message: 'خطأ أثناء استيراد الطلاب: ' + e.message };
-  } finally {
-    lock.releaseLock();
-  }
+  } finally { lock.releaseLock(); }
 }
 
 function bulkImportDemonstrators(rows, authToken) {
@@ -1106,12 +1173,13 @@ function getLabTrackingStatus_(ss, courses) {
     var dName = demData[i][1];
     var dCourse = demData[i][2];
     var genderRaw = String(demData[i][4]).trim();
-    var genders = (genderRaw === 'الكل') ? ['طالبات', 'طلاب'] : [genderRaw];
-    var rawGroups = String(demData[i][5]).split(',');
+    var assignmentRules = parseAssignmentRules_(genderRaw, demData[i][5]);
+    var genders = ['طالبات', 'طلاب'];
     var reqLabs = courseLabsMap[dCourse] || 5;
 
     for (var gi = 0; gi < genders.length; gi++) {
       var gnd = genders[gi];
+      var rawGroups = [].concat.apply([], assignmentRules.filter(function(r) { return r.gender === 'الكل' || r.gender === gnd; }).map(function(r) { return r.groups; })).filter(function(g, i, a) { return a.indexOf(g) === i; });
       for (var gr = 0; gr < rawGroups.length; gr++) {
         var grp = rawGroups[gr].trim();
         if (!grp) continue;
@@ -1157,10 +1225,11 @@ function refreshTrackingData(authToken) {
 function getCoursesList_(ss) {
   var sh = getOrCreateSheet_(ss, 'Courses', ['Course_Code','Course_Name','Labs_Count','Max_Score']);
   var data = sh.getDataRange().getDisplayValues();
+  var rawData = sh.getDataRange().getValues();
   var list = [];
   for (var i = 1; i < data.length; i++) {
     if (String(data[i][0]).trim()) {
-      var rawScore = (data[i].length >= 5 && String(data[i][3]).indexOf('%') !== -1) ? data[i][4] : data[i][3];
+      var rawScore = (data[i].length >= 5 && String(data[i][3]).indexOf('%') !== -1) ? rawData[i][4] : rawData[i][3];
       list.push({
         code: String(data[i][0]).trim(),
         name: String(data[i][1]).trim(),
@@ -1180,7 +1249,7 @@ function getDemonstratorsList_(ss) {
     if (String(data[i][0]).trim()) {
       list.push({
         id: String(data[i][0]), name: String(data[i][1]), courseCode: String(data[i][2]),
-        levelName: String(data[i][3]), gender: String(data[i][4]), groups: String(data[i][5]),
+        levelName: String(data[i][3]), gender: String(data[i][4]), groups: String(data[i][5]), rules: parseAssignmentRules_(String(data[i][4]), data[i][5]),
         pin: String(data[i][6]), status: String(data[i][7] || 'نشط'), phone: String(data[i][8] || '')
       });
     }
@@ -1236,7 +1305,7 @@ function getCourseParticipationDraft_(ss, courseCode, gender, groupNo, levelName
   var sh = ss.getSheetByName('Attendance_Drafts');
   if (!sh) return {};
   var drData = sh.getDataRange().getValues();
-  var merged = {};
+  var merged = {}, updated = {};
   for (var i = 1; i < drData.length; i++) {
     if (String(drData[i][1]) === courseCode && String(drData[i][3]) === gender && String(drData[i][4]) === String(groupNo) && (!levelName || findDraftRow_(ss, drData, courseCode, levelName, drData[i][2], gender, groupNo) === i)) {
       try {
@@ -1244,8 +1313,9 @@ function getCourseParticipationDraft_(ss, courseCode, gender, groupNo, levelName
         var stIds = Object.keys(jsonMap);
         for (var k = 0; k < stIds.length; k++) {
           var stId = stIds[k];
-          if (jsonMap[stId].partScore !== '' && jsonMap[stId].partScore !== undefined) {
-            merged[stId] = jsonMap[stId].partScore;
+          var changed = new Date(drData[i][9] || drData[i][5]).getTime() || 0;
+          if (jsonMap[stId].partScore !== undefined && (updated[stId] === undefined || changed >= updated[stId])) {
+            merged[stId] = jsonMap[stId].partScore; updated[stId] = changed;
           }
         }
       } catch (e) {}
